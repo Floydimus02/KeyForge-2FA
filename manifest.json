@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "KeyForge 2FA",
+  "version": "1.0.0",
+  "description": "Encrypted TOTP two-factor vault. Add, edit, delete, copy, and auto-fill codes, protected by a master password. Import and export.",
+  "homepage_url": "https://github.com/Floydimus02/KeyForge-2FA",
+  "author": "KeyForge 2FA contributors",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "keyforge-2fa@local.extension",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "clipboardWrite",
+    "alarms"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "KeyForge 2FA",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon.svg",
+      "32": "icons/icon.svg",
+      "48": "icons/icon.svg",
+      "128": "icons/icon.svg"
+    }
+  },
+  "icons": {
+    "16": "icons/icon.svg",
+    "32": "icons/icon.svg",
+    "48": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}
