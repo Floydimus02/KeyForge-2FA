@@ -1,9 +1,9 @@
 # KeyForge 2FA
 
-A private, offline, source-available two-factor (TOTP) authenticator that lives
+A private, offline, open-source two-factor (TOTP) authenticator that lives
 in your Firefox toolbar.
 
-[![Licence: CC BY-NC-ND 4.0](https://img.shields.io/badge/Licence-CC%20BY--NC--ND%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+[![Licence: GPL-3.0](https://img.shields.io/badge/Licence-GPL--3.0-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
 ![Firefox](https://img.shields.io/badge/Firefox-142%2B-orange.svg)
 
@@ -120,24 +120,30 @@ A temporary add-on is removed when Firefox restarts.
 | `background.js` | Alarm-driven auto-lock |
 | `icons/icon.svg` | Toolbar icon |
 
-## Source-available
+## Open source
 
 KeyForge's source is public so anyone can audit it: offline-first, no telemetry,
-no network calls, readable in an afternoon. It is **not** open source in the OSI
-sense — it is licensed under CC BY-NC-ND 4.0, which permits use and verbatim
-redistribution with attribution, but prohibits commercial use and the
-distribution of modified copies.
+no network calls, readable in an afternoon. It is licensed under the **GNU
+General Public License v3.0** — free to use, study, modify, and redistribute.
+Any distributed version, modified or not, must remain under GPL-3.0 with source
+available; it can never be made closed-source or proprietary.
 
 Issues and pull requests are welcome; by contributing you agree your
-contribution may be included in this project under its licence. Note that the
-licence does not permit others to distribute their own modified versions.
+contribution is licensed under GPL-3.0.
 
 - **Repository:** https://github.com/Floydimus02/KeyForge-2FA
-- **Licence:** [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) — see [LICENSE](LICENSE)
+- **Licence:** [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) — see [LICENSE](LICENSE)
 
 ## Licence
 
-CC BY-NC-ND 4.0 © 2026 KeyForge 2FA contributors. See [LICENSE](LICENSE).
+Copyright (C) 2026 Floydimus.
+
+KeyForge 2FA is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3. This program is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [LICENSE](LICENSE)
+file for the full text, or <https://www.gnu.org/licenses/gpl-3.0.html>.
 
 ---
 
