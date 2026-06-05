@@ -79,15 +79,13 @@ Two honest limits worth stating plainly:
 
 ## Install
 
-### From a signed release (recommended)
+### From Firefox Add-ons (recommended)
 
-1. Open the [latest release](https://github.com/Floydimus02/KeyForge-2FA/releases/latest) in Firefox.
-2. Click the `keyforge-2fa-x.y.z.xpi` asset. Firefox prompts to install it.
-3. Approve the permissions. KeyForge appears in the toolbar.
+1. Open the [KeyForge 2FA listing](https://addons.mozilla.org/firefox/addon/keyforge-2fa/) on addons.mozilla.org in Firefox.
+2. Click **Add to Firefox** and approve the permissions.
+3. KeyForge appears in the toolbar.
 
-To update later, download the newer `.xpi` from a fresh release and click it; Firefox replaces the old version in place.
-
-The `.xpi` is signed by Mozilla, so it installs permanently on release Firefox.
+Firefox delivers updates automatically — no manual steps.
 
 ### From source (for development)
 
