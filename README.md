@@ -11,6 +11,8 @@ in your Firefox toolbar.
 
 ---
 
+![KeyForge 2FA — vault](Screenshots/01_hero.png)
+
 ## Why this exists
 
 Reaching for your phone every single time a website asks for a six-digit code
@@ -95,6 +97,13 @@ Firefox delivers updates automatically — no manual steps.
 4. On first open, set a master password (no minimum length, but short is weak).
 
 A temporary add-on is removed when Firefox restarts.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Vault](Screenshots/02_codes.png) | ![Master password](Screenshots/03_encrypted.png) |
+| ![Autofill](Screenshots/04_autofill.png) | ![Private](Screenshots/05_private.png) |
 
 ## Usage
 
