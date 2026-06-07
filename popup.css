@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only | Copyright (C) 2026 Floydimus — KeyForge 2FA */
 /* popup.css — KeyForge 2FA
    A compact, dark "vault" interface. One copper accent, monospace codes,
    a conic-gradient countdown ring. Extension CSP blocks remote fonts, so the
@@ -463,3 +464,38 @@ textarea {
 .about-line a { color: var(--accent); text-decoration: none; }
 .about-line a:hover { color: var(--accent-hi); text-decoration: underline; }
 #about-version { color: var(--ink-soft); font-family: var(--mono); }
+
+/* ---- Import/Export tabs & format rows (v1.1.0) ---- */
+.io-tabs { display: flex; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+.io-tab { flex: 1; padding: 8px 0; border: none; background: transparent; color: var(--ink-soft); font: inherit; font-size: 14px; border-radius: 9px; cursor: pointer; }
+.io-tab.active { background: var(--accent); color: var(--bg); font-weight: 600; }
+.io-pane.hidden { display: none; }
+
+.fmt-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.fmt-row:last-child { border-bottom: none; }
+.fmt-info { flex: 1; min-width: 0; }
+.fmt-name { font-size: 14px; color: var(--ink); font-weight: 600; }
+.fmt-desc { font-size: 12px; color: var(--ink-faint); margin: 3px 0 0; }
+.fmt-row .ghost-btn { flex-shrink: 0; }
+
+.tag { font-size: 9px; letter-spacing: 1px; padding: 2px 7px; border-radius: 999px; vertical-align: middle; margin-left: 6px; font-weight: 700; }
+.tag-ok { background: rgba(127,176,105,0.18); color: var(--ok); }
+.tag-warn { background: rgba(217,105,78,0.16); color: var(--danger); }
+
+.io-paste { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* ---- QR viewer ---- */
+.qr-body { text-align: center; }
+.qr-stage { display: flex; justify-content: center; margin: 10px 0; }
+#qr-canvas { background: #fff; border-radius: 10px; padding: 10px; width: 240px; height: 240px; }
+.qr-caption { font-size: 13px; color: var(--ink); margin: 4px 0 2px; }
+.qr-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0; }
+.qr-counter { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); min-width: 48px; }
+
+/* ---- Password modal ---- */
+.modal { position: fixed; inset: 0; background: rgba(10,8,6,0.72); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.modal.hidden { display: none; }
+.modal-card { background: var(--card-hi); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 320px; }
+.modal-card h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+.modal-card input { width: 100%; box-sizing: border-box; margin-top: 8px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }

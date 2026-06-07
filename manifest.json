@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "KeyForge 2FA",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Encrypted TOTP two-factor vault. Add, edit, delete, copy, and auto-fill codes, protected by a master password. Import and export.",
   "homepage_url": "https://github.com/Floydimus02/KeyForge-2FA",
   "author": "KeyForge 2FA contributors",

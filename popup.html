@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-only | Copyright (C) 2026 Floydimus — KeyForge 2FA -->
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8" />
@@ -141,39 +142,105 @@
       </div>
 
       <div class="overlay-body">
-        <div class="io-group">
-          <h3>Encrypted backup</h3>
-          <p class="io-hint">Password-protected. The safe way to back up or move your vault.</p>
-          <div class="io-buttons">
-            <button id="export-vault" class="ghost-btn">Export encrypted</button>
-            <label class="ghost-btn file-label">
-              Import encrypted
-              <input id="import-vault" type="file" accept=".json,application/json" hidden />
-            </label>
+        <div class="io-tabs" role="tablist">
+          <button id="tab-export" class="io-tab active" role="tab">Export</button>
+          <button id="tab-import" class="io-tab" role="tab">Import</button>
+        </div>
+
+        <!-- EXPORT -->
+        <div id="pane-export" class="io-pane">
+          <p class="io-hint danger-hint">Everything but Encrypted JSON writes your secrets in the clear. Treat those files like the passwords themselves.</p>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">Encrypted JSON <span class="tag tag-ok">SECURE</span></span>
+              <p class="fmt-desc">Password-protected backup. The safe way to store or move your vault.</p>
+            </div>
+            <button id="export-enc" class="ghost-btn">Export</button>
+          </div>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">JSON <span class="tag tag-warn">PLAINTEXT</span></span>
+              <p class="fmt-desc">Structured and machine-readable. Best for moving to another app.</p>
+            </div>
+            <button id="export-json" class="ghost-btn">Export</button>
+          </div>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">Plain text <span class="tag tag-warn">PLAINTEXT</span></span>
+              <p class="fmt-desc">Readable list with one otpauth:// URI per account.</p>
+            </div>
+            <button id="export-text" class="ghost-btn">Export</button>
+          </div>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">HTML <span class="tag tag-warn">PLAINTEXT</span></span>
+              <p class="fmt-desc">Printable sheet with a scannable QR for every account.</p>
+            </div>
+            <button id="export-html" class="ghost-btn">Export</button>
+          </div>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">QR codes <span class="tag tag-warn">PLAINTEXT</span></span>
+              <p class="fmt-desc">View on screen and download a QR per account.</p>
+            </div>
+            <button id="export-qr" class="ghost-btn">Open</button>
           </div>
         </div>
 
-        <div class="io-group">
-          <h3>Plain-text export</h3>
-          <p class="io-hint danger-hint">Unencrypted. Anyone with the file can clone your tokens. Use only for migration to another app.</p>
-          <div class="io-buttons">
-            <button id="export-json" class="ghost-btn">Export JSON</button>
-            <button id="export-uri" class="ghost-btn">Export otpauth URIs</button>
-          </div>
-        </div>
+        <!-- IMPORT -->
+        <div id="pane-import" class="io-pane hidden">
+          <p class="io-hint">New accounts are added; exact duplicates are skipped. Encrypted files prompt for their password automatically.</p>
 
-        <div class="io-group">
-          <h3>Plain-text import</h3>
-          <p class="io-hint">Adds accounts. Exact duplicates are skipped.</p>
-          <div class="io-buttons">
-            <label class="ghost-btn file-label">
-              Import JSON file
-              <input id="import-file" type="file" accept=".json,application/json" hidden />
-            </label>
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">Encrypted JSON <span class="tag tag-ok">SECURE</span></span>
+              <p class="fmt-desc">Restore a password-protected backup.</p>
+            </div>
+            <label class="ghost-btn file-label">Choose file<input id="import-enc" type="file" accept=".json,application/json" hidden /></label>
           </div>
-          <span class="field-label">Paste otpauth:// URIs (one per line)</span>
-          <textarea id="import-uri" rows="3" placeholder="otpauth://totp/..."></textarea>
-          <button id="import-uri-btn" class="ghost-btn">Import pasted URIs</button>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">JSON</span>
+              <p class="fmt-desc">KeyForge or compatible JSON.</p>
+            </div>
+            <label class="ghost-btn file-label">Choose file<input id="import-json" type="file" accept=".json,application/json" hidden /></label>
+          </div>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">Plain text</span>
+              <p class="fmt-desc">A .txt containing otpauth:// URIs.</p>
+            </div>
+            <label class="ghost-btn file-label">Choose file<input id="import-text" type="file" accept=".txt,text/plain" hidden /></label>
+          </div>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">HTML</span>
+              <p class="fmt-desc">An exported KeyForge HTML sheet.</p>
+            </div>
+            <label class="ghost-btn file-label">Choose file<input id="import-html" type="file" accept=".html,.htm,text/html" hidden /></label>
+          </div>
+
+          <div class="fmt-row">
+            <div class="fmt-info">
+              <span class="fmt-name">QR codes</span>
+              <p class="fmt-desc">Upload one or more QR images to decode.</p>
+            </div>
+            <label class="ghost-btn file-label">Choose images<input id="import-qr" type="file" accept="image/*" multiple hidden /></label>
+          </div>
+
+          <div class="io-paste">
+            <span class="field-label">&hellip;or paste otpauth:// URIs (one per line)</span>
+            <textarea id="import-uri" rows="3" placeholder="otpauth://totp/..."></textarea>
+            <button id="import-uri-btn" class="ghost-btn">Import pasted URIs</button>
+          </div>
         </div>
 
         <div class="io-group">
@@ -193,13 +260,49 @@
           <p class="about-line">
             <a id="about-github" href="#" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
             &middot;
-            <a id="about-license" href="#" target="_blank" rel="noopener noreferrer">CC BY-NC-ND 4.0</a>
+            <a id="about-license" href="#" target="_blank" rel="noopener noreferrer">GPL-3.0</a>
           </p>
-          <p class="about-line muted">Source-available. Offline. Your codes never leave your machine.</p>
+          <p class="about-line muted">Open source. Offline. Your codes never leave your machine.</p>
         </div>
       </div>
     </section>
 
+    <!-- ============ QR code viewer ============ -->
+    <section id="qr-view" class="overlay hidden">
+      <div class="overlay-head">
+        <button id="qr-back" class="text-btn" aria-label="Back">&#8249; Back</button>
+        <h2>QR codes</h2>
+      </div>
+      <div class="overlay-body qr-body">
+        <p class="io-hint danger-hint">Anyone who scans one of these gets that secret. Keep them private.</p>
+        <div class="qr-stage"><canvas id="qr-canvas" width="240" height="240"></canvas></div>
+        <p id="qr-caption" class="qr-caption"></p>
+        <div class="qr-nav">
+          <button id="qr-prev" class="ghost-btn">&#8249; Prev</button>
+          <span id="qr-counter" class="qr-counter"></span>
+          <button id="qr-next" class="ghost-btn">Next &#8250;</button>
+        </div>
+        <div class="io-buttons">
+          <button id="qr-download" class="ghost-btn">Download PNG</button>
+          <button id="qr-download-all" class="ghost-btn">Download all (HTML)</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============ Password modal (encrypted import) ============ -->
+  <div id="pw-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="pw-modal-title">Backup password</h3>
+      <p class="io-hint">Enter the password this backup was encrypted with.</p>
+      <input id="pw-modal-input" type="password" placeholder="Backup password" autocomplete="off" />
+      <p id="pw-modal-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button id="pw-modal-cancel" class="text-btn">Cancel</button>
+        <button id="pw-modal-ok" class="solid-btn">Decrypt</button>
+      </div>
+    </div>
   </div>
 
   <!-- Row template -->
@@ -225,6 +328,8 @@
   <script src="totp.js"></script>
   <script src="crypto.js"></script>
   <script src="storage.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/jsQR.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
