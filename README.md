@@ -46,8 +46,9 @@ published reference test vectors.
 | Auto-fill | Detects the one-time-code field on the active tab and fills it |
 | Sort | Issuer A–Z / Z–A, or by date added (newest / oldest) |
 | Filter | Type to narrow the list |
-| Encrypted backup | Export / import a password-protected vault file |
-| Plain-text export | JSON or `otpauth://` URIs, for migration to another app |
+| Encrypted backup | Export and import a password-protected vault file (recommended) |
+| Multi-format I/O | Symmetric export **and** import: encrypted JSON, plain JSON, text, HTML, and QR |
+| QR codes | Display and download a QR per account; import by uploading QR images |
 | Master password | Required to unlock; change it any time you know the current one |
 | Auto-lock | The key is cached in memory for 15 minutes, then wiped |
 
