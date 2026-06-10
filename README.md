@@ -4,8 +4,10 @@ A private, offline, open-source two-factor (TOTP) authenticator that lives
 in your Firefox toolbar.
 
 [![Licence: GPL-3.0](https://img.shields.io/badge/Licence-GPL--3.0-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
+![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)
 ![Firefox](https://img.shields.io/badge/Firefox-142%2B-orange.svg)
+
+[![Download](https://img.shields.io/badge/Download-Firefox_Add--on-blue?logo=firefox)](https://addons.mozilla.org/firefox/addon/keyforge-2fa/)
 
 > Your codes, your machine, your keys.
 
@@ -90,6 +92,8 @@ Two honest limits worth stating plainly:
 
 Firefox delivers updates automatically — no manual steps.
 
+[![Download](https://img.shields.io/badge/Download-Firefox_Add--on-blue?logo=firefox)](https://addons.mozilla.org/firefox/addon/keyforge-2fa/)
+
 ### From source (for development)
 
 1. Download or clone this repository.
@@ -105,6 +109,8 @@ A temporary add-on is removed when Firefox restarts.
 |---|---|
 | ![Vault](Screenshots/02_codes.png) | ![Master password](Screenshots/03_encrypted.png) |
 | ![Autofill](Screenshots/04_autofill.png) | ![Private](Screenshots/05_private.png) |
+
+[![Download](https://img.shields.io/badge/Download-Firefox_Add--on-blue?logo=firefox)](https://addons.mozilla.org/firefox/addon/keyforge-2fa/)
 
 ## Usage
 
@@ -129,6 +135,8 @@ A temporary add-on is removed when Firefox restarts.
 | `content.js` | Locates and fills the one-time-code field on a page |
 | `background.js` | Alarm-driven auto-lock |
 | `icons/icon.svg` | Toolbar icon |
+
+[![Download](https://img.shields.io/badge/Download-Firefox_Add--on-blue?logo=firefox)](https://addons.mozilla.org/firefox/addon/keyforge-2fa/)
 
 ## Open source
 
