@@ -8,11 +8,50 @@
 (() => {
   "use strict";
 
+  // Loaded once per frame, even if KeyForge injects it again on demand.
+  if (window.__keyforgeFill) {
+    return;
+  }
+  window.__keyforgeFill = true;
+
   const api = (typeof browser !== "undefined" && browser.runtime) ? browser : chrome;
 
-  // Patterns that commonly mark a 2FA / OTP input field.
-  const HINT_PATTERN = /(one.?time|otp|2fa|two.?factor|mfa|auth(enticat)?|verif|security.?code|token|passcode|^code$|_code|code_)/i;
+  // Words that commonly mark a 2FA field: in its attributes, its label, or
+  // the text right around it ("External TOTP", "App code", "Verification").
+  const HINT_PATTERN = /(one.?time|otp|2fa|two.?factor|2.?step|mfa|auth(enticat)?|verif|security.?code|token|passcode|\bpin\b|app.?code|^code$|_code|code_|\bcode\b)/i;
   const ALLOWED_TYPES = ["text", "tel", "number", "password", ""];
+
+  // Text that describes the field: linked labels, aria-labelledby, and the
+  // short text of its parent (labels are often siblings, not linked).
+  function describe(input) {
+    const parts = [
+      input.name, input.id,
+      input.getAttribute("placeholder"),
+      input.getAttribute("aria-label"),
+      input.getAttribute("title")
+    ];
+    if (input.labels) {
+      for (const l of input.labels) parts.push(l.textContent);
+    }
+    const ids = (input.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) parts.push(el.textContent);
+    }
+    const parent = input.parentElement;
+    if (parent) {
+      const near = (parent.textContent || "").trim();
+      if (near.length <= 80) parts.push(near);
+    }
+    return parts.filter(Boolean).join(" ").toLowerCase();
+  }
+
+  function looksNumeric(input) {
+    const type = (input.getAttribute("type") || "").toLowerCase();
+    const mode = (input.getAttribute("inputmode") || "").toLowerCase();
+    const pattern = input.getAttribute("pattern") || "";
+    return type === "number" || type === "tel" || mode === "numeric" || /\\d|0-9/.test(pattern);
+  }
 
   function score(input) {
     // A higher score means a more likely OTP field.
@@ -21,26 +60,18 @@
     if (autocomplete === "one-time-code") {
       value += 100;
     }
-
-    const haystack = [
-      input.name,
-      input.id,
-      input.getAttribute("placeholder"),
-      input.getAttribute("aria-label"),
-      input.getAttribute("inputmode")
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-
-    if (HINT_PATTERN.test(haystack)) {
+    if (HINT_PATTERN.test(describe(input))) {
       value += 40;
     }
-    if (input.maxLength === 6 || input.maxLength === 8) {
+    const max = Number(input.getAttribute("maxlength")) || input.maxLength;
+    if (max === 6 || max === 8) {
+      value += 15;
+    }
+    if (looksNumeric(input)) {
       value += 10;
     }
-    if (input.getAttribute("inputmode") === "numeric") {
-      value += 5;
+    if ((input.getAttribute("type") || "").toLowerCase() === "password") {
+      value -= 30;
     }
     return value;
   }
@@ -70,7 +101,7 @@
     // 2. Otherwise score every visible input and pick the best candidate.
     const inputs = Array.from(document.querySelectorAll("input")).filter(isFillable);
     let best = null;
-    let bestScore = 0;
+    let bestScore = -Infinity;
     for (const input of inputs) {
       const s = score(input);
       if (s > bestScore) {
@@ -78,7 +109,16 @@
         best = input;
       }
     }
-    return bestScore >= 40 ? best : null;
+    if (best && bestScore >= 40) {
+      return best;
+    }
+
+    // 3. A page with a single empty number-like box is a code page.
+    const plain = inputs.filter((el) => (el.getAttribute("type") || "").toLowerCase() !== "password" && !el.value);
+    if (plain.length === 1 && score(plain[0]) >= 10) {
+      return plain[0];
+    }
+    return null;
   }
 
   function setValue(input, value) {

@@ -47,10 +47,16 @@ async function flash(text, colour) {
   } catch (e) { /* badge not available */ }
 }
 
-// Open the popup so the user can unlock or pick an account. Firefox allows
-// this from a keyboard shortcut; if it refuses, the badge explains.
-async function openPopup(fallbackText) {
+// Open the popup so the user can unlock or pick an account. The popup reads
+// pendingFill and finishes the job: after unlocking it fills a single match
+// on its own; with several matches or none it asks which account to fill.
+// Firefox allows openPopup from a keyboard shortcut; if it refuses, the
+// badge explains.
+async function openPopup(fallbackText, tab, host, reason) {
   try {
+    if (tab && api.storage.session) {
+      await api.storage.session.set({ pendingFill: { tabId: tab.id, host, reason, at: Date.now() } });
+    }
     await api.action.openPopup();
   } catch (e) {
     flash(fallbackText, "#8A5800");
@@ -63,6 +69,18 @@ async function loadPrefs() {
     return Object.assign({}, DEFAULT_PREFS, r.uiPrefs || {});
   } catch (e) {
     return Object.assign({}, DEFAULT_PREFS);
+  }
+}
+
+// Send the fill message to the tab. A tab opened before KeyForge was
+// installed or updated has no page script yet: inject it, then try again.
+async function sendFill(tabId, message) {
+  try {
+    return await api.tabs.sendMessage(tabId, message);
+  } catch (e) {
+    if (!api.scripting) throw e;
+    await api.scripting.executeScript({ target: { tabId, allFrames: true }, files: ["content.js"] });
+    return await api.tabs.sendMessage(tabId, message);
   }
 }
 
@@ -79,7 +97,7 @@ async function fillFromShortcut() {
   // Locked: open the popup to unlock.
   const session = await Store.loadSession();
   if (!session) {
-    await openPopup("Lock");
+    await openPopup("Lock", tab, host, "locked");
     return;
   }
 
@@ -87,7 +105,7 @@ async function fillFromShortcut() {
   try {
     accounts = (await Store.unlockWithKey(session.key)).accounts.map(Store.normalise);
   } catch (e) {
-    await openPopup("Lock");
+    await openPopup("Lock", tab, host, "locked");
     return;
   }
 
@@ -100,7 +118,7 @@ async function fillFromShortcut() {
   const matches = accounts.filter((a) => Store.matchHost(a, host));
   if (matches.length !== 1) {
     // None or several: let the user choose in the popup.
-    await openPopup(matches.length ? String(matches.length) : "0");
+    await openPopup(matches.length ? String(matches.length) : "0", tab, host, matches.length ? "multiple" : "none");
     return;
   }
 
@@ -120,7 +138,7 @@ async function fillFromShortcut() {
 
   let response = null;
   try {
-    response = await api.tabs.sendMessage(tab.id, { type: "KEYFORGE_FILL", code, submit: prefs.submit });
+    response = await sendFill(tab.id, { type: "KEYFORGE_FILL", code, submit: prefs.submit });
   } catch (e) { /* page not ready */ }
 
   if (response && response.ok) {

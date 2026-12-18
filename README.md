@@ -2,7 +2,7 @@
 
 <a href="https://addons.mozilla.org/firefox/addon/keyforge-2fa/"><img src="https://img.shields.io/badge/Firefox-Add%20to%20Firefox%20%E2%86%92-2F80FF?style=flat&logo=firefox" alt="Add KeyForge 2FA to Firefox"></a>
 <a href="https://github.com/Floydimus02/KeyForge-2FA/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/KeyForge-2FA?style=social" alt="GitHub stars"></a><br>
-Version 1.2.0 · Firefox 142 and later · Free and open source
+Version 1.2.3 · Firefox 142 and later · Free and open source
 
 ## Where is your code?
 
@@ -32,7 +32,7 @@ You press Fill. I type the code, press Enter and step aside.
 |---|---|
 | On this site | The code for the site in your current tab, at the top, with a Fill button |
 | Fill | The code typed into the page's code box (or split across one-digit boxes), Enter pressed, and the popup closed. Only the main page and same-origin frames, never a third-party frame |
-| Keyboard shortcut | **Alt+Shift+K** fills the code for the site you're on without opening the popup. A tick on my icon confirms it |
+| Keyboard shortcut | **Alt+Shift+K** fills the code for the site you're on without opening the popup, and a tick on my icon confirms it. If I'm locked, I open, and fill as soon as you unlock |
 | Codes | Every account's live code, with one shared bar for when they change |
 | Next code | Optional: in a code's last 15 seconds, the next one shows underneath, on the main page and in the details |
 | Account details | The full code, Copy, Fill, the website, the QR code, Edit and Delete |
@@ -52,13 +52,13 @@ SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes fol
 
 - **Main frame only.** When you press Fill, I type the code into the page you're on, or into a frame from that same site. A third-party frame inside the page (an advert, a widget, a hostile embed) never receives it, even if it shows a code box. It doesn't even get a reply.
 - **Fill, Enter, gone.** I type the code, press Enter for you and close. Six separate digit boxes? I fill each one. Prefer to press Enter yourself? Turn it off in Settings.
-- **One key, no clicks.** Press **Alt+Shift+K** on a sign-in page and I fill the matching code, press Enter and show a tick on my icon. Locked, or two accounts for the site? I open so you can unlock or choose. A code with under two seconds left? I wait for the fresh one.
+- **One key, no clicks.** Press **Alt+Shift+K** on a sign-in page and I fill the matching code, press Enter and show a tick on my icon. Locked? I open, you type your password, and I fill the code the moment you unlock. Two accounts for the site, or none saved for it? I open with a Fill button on every account so you choose. A code with under two seconds left? I wait for the fresh one.
 - **Scan without a camera.** Setting up 2FA? Press **Scan this page** and I read the QR code straight off the site. Or paste a screenshot.
 - **The right code, first.** I match your current tab to each account's website. No website saved? I match by service name, so Google finds accounts.google.com.
 - **Encrypted at rest.** AES-256-GCM, with a key made from your master password by PBKDF2 over 600,000 rounds. On disk there is only ciphertext.
 - **Locked when you leave.** Pick the idle time and I wipe my key from memory when it runs out. Turn auto-lock off and I still lock when Firefox closes.
 - **Offline, always.** No network calls, no servers, no analytics. Even the typeface ships inside me. My manifest declares that I collect no data.
-- **Touch only when asked.** My page script sits idle until you press Fill. It looks at input fields to find the code box, writes the code, and sends nothing anywhere.
+- **Touch only when asked.** My page script sits idle until you press Fill. It reads input fields, their labels and the words next to them ("External TOTP", "Verification code") to find the code box, writes the code, and sends nothing anywhere. A tab opened before I was installed gets the script the moment you press Fill.
 - **Yours to move.** One QR code in Google's migration format moves every account to Google Authenticator, Aegis or 2FAS in a single scan. Standard `otpauth://` links cover the rest.
 - **File dialogs that work.** Firefox closes a popup the moment a file dialog opens, so export, import and QR upload open in a tab of their own.
 - **Readable in an afternoon.** Plain JavaScript, no build step, no frameworks. Two small, vendored QR libraries.
@@ -180,6 +180,7 @@ KeyForge-2FA/
 |---|---|
 | `storage` | Keep the encrypted vault and your display settings |
 | `tabs` | Read the current tab's address for "On this site", send the code to that tab when you press Fill, and open export and import in a tab |
+| `scripting` | Add the fill script to a tab that was open before KeyForge was installed or updated, only when you press Fill or the shortcut |
 | `activeTab` | Read the QR code on the current page when you press **Scan this page**. Only at that moment, only that tab |
 | `clipboardWrite` | Copy a code when you ask |
 | `alarms` | Run auto-lock |
@@ -198,7 +199,10 @@ KeyForge-2FA/
 
 | Version | Date | What changed |
 |---|---|---|
-| 1.2.0 | December 2026 | New design in the Vault style. Website match. Keyboard shortcut (Alt+Shift+K) to fill the matched code. Fill that presses Enter, fills digit boxes and closes the popup, restricted to the main page and same-origin frames. Next code in the last 15 seconds. Scan the QR code on the current page, or paste a screenshot. One export page: JSON, encrypted JSON, HTML, TXT and a single QR for all accounts. One import button that detects the format, including Google migration QR codes and Aegis JSON. Export, import and QR upload open in a tab so file dialogs work. One shared timer. Account detail sheet. Adjustable auto-lock. Hide codes. Six sort orders with drag to reorder |
+| 1.2.3 | December 2026 | Finds code boxes by their labels and nearby text, so sites such as Kite by Zerodha fill. A page with one empty number box counts as a code page. Tabs opened before an install or update get the fill script on demand |
+| 1.2.2 | December 2026 | The shortcut finishes the job when it has to open the popup: after unlocking it fills the code by itself, and with several matching accounts or none it puts a Fill button on every account |
+| 1.2.1 | December 2026 | Keyboard shortcut (Alt+Shift+K) to fill the matched code. Fill presses Enter, fills one-digit boxes and closes the popup. Next code in the last 15 seconds. Scan the QR code on the current page, or paste a screenshot. One export page with JSON, encrypted JSON, HTML, TXT and a single QR for all accounts. One import button that detects the format, including Google migration QR codes and Aegis JSON. Export, import and QR upload open in a tab so file dialogs work. Lighter type in the Vault style |
+| 1.2.0 | December 2026 | New design. Website match. Fill restricted to the main page and same-origin frames. One shared timer. Account detail sheet. Adjustable auto-lock. Hide codes. Six sort orders with drag to reorder. New add-on ID |
 | 1.1.0 | 2026 | Encrypted backup, multi-format import and export, QR codes, sort |
 | 1.0.0 | June 2026 | First release |
 

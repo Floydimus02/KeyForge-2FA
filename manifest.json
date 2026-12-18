@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "KeyForge 2FA",
-  "version": "1.2.0",
+  "version": "1.2.3",
   "description": "Encrypted TOTP two-factor vault for Firefox. Shows the right code for the site you are on, fills it in one click, and locks itself. Offline, open source.",
   "homepage_url": "https://github.com/Floydimus02/KeyForge-2FA",
   "author": "KeyForge 2FA contributors",
@@ -19,6 +19,7 @@
   "permissions": [
     "storage",
     "activeTab",
+    "scripting",
     "tabs",
     "clipboardWrite",
     "alarms"

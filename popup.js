@@ -93,6 +93,8 @@ let qrList = [];
 let qrIndex = 0;
 let qrReturn = "backup";
 let tickHandle = null;
+let pendingFill = null;     // set when the shortcut opened the popup
+let fillMode = false;       // every row offers Fill (shortcut found no single match)
 let ticking = false;
 const rows = new Map();     // account id -> row elements
 const codes = new Map();    // account id -> { counter, code, error }
@@ -223,7 +225,9 @@ function showSetup(legacyCount) {
 function showUnlock() {
   authMode = "unlock";
   els.authTitle.textContent = "Unlock your vault";
-  els.authSub.textContent = "Enter your master password to see your codes.";
+  els.authSub.textContent = pendingFill
+    ? "Unlock to fill the code for " + pendingFill.host + "."
+    : "Enter your master password to see your codes.";
   els.authPw.value = "";
   els.authPw2.value = "";
   els.authPw2Wrap.classList.add("hidden");
@@ -279,6 +283,36 @@ async function enterApp(list) {
   renderList();
   startTicking();
   if (!enterApp.routed) { enterApp.routed = true; routeTab(); }
+  await finishShortcut();
+}
+
+// ---- Keyboard shortcut hand-off ----
+// The shortcut opens the popup when it cannot fill on its own. It leaves a
+// note in session storage saying why; it is used once and only if fresh.
+async function readPendingFill() {
+  if (IS_TAB || !api.storage.session) return null;
+  try {
+    const r = await api.storage.session.get("pendingFill");
+    await api.storage.session.remove("pendingFill");
+    const p = r.pendingFill;
+    return p && Date.now() - p.at < 60000 ? p : null;
+  } catch (e) {
+    return null;
+  }
+}
+async function finishShortcut() {
+  if (!pendingFill || pendingFill.host !== currentHost) { pendingFill = null; return; }
+  const matches = accounts.filter(matchesSite);
+  pendingFill = null;
+  if (matches.length === 1) {
+    await fillCode(matches[0].id);
+    return;
+  }
+  fillMode = true;
+  renderList();
+  showToast(matches.length
+    ? plural(matches.length, "account matches", "accounts match") + " this site. Choose one to fill."
+    : "No saved account matches " + currentHost + ". Choose one to fill.");
 }
 
 async function lockVault() {
@@ -389,7 +423,7 @@ function buildRow(acc, isMatch, draggable) {
   copyBtn.setAttribute("aria-label", "Copy " + displayTitle(acc) + " code");
   copyBtn.addEventListener("click", () => copyCode(acc.id));
   fillBtn.addEventListener("click", () => fillCode(acc.id));
-  if (isMatch) {
+  if (isMatch || fillMode) {
     copyBtn.classList.add("hidden");
     fillBtn.classList.remove("hidden");
     fillBtn.setAttribute("aria-label", "Fill " + displayTitle(acc) + " code on this page");
@@ -558,7 +592,7 @@ async function fillCode(id) {
     const tabs = await api.tabs.query({ active: true, currentWindow: true });
     const tab = tabs[0];
     if (!tab || !/^https?:/.test(tab.url || "")) { showToast("Codes can only be filled on websites.", true); return; }
-    const response = await api.tabs.sendMessage(tab.id, { type: "KEYFORGE_FILL", code, submit: prefs.submit });
+    const response = await sendFill(tab.id, { type: "KEYFORGE_FILL", code, submit: prefs.submit });
     if (response && response.ok) {
       await bumpUse(acc);
       if (!IS_TAB) { window.close(); return; }
@@ -568,6 +602,18 @@ async function fillCode(id) {
     }
   } catch (e) {
     showToast("This page is not ready. Reload it and try again.", true);
+  }
+}
+
+// Send the fill message to the tab. A tab opened before KeyForge was
+// installed or updated has no page script yet: inject it, then try again.
+async function sendFill(tabId, message) {
+  try {
+    return await api.tabs.sendMessage(tabId, message);
+  } catch (e) {
+    if (!api.scripting) throw e;
+    await api.scripting.executeScript({ target: { tabId, allFrames: true }, files: ["content.js"] });
+    return await api.tabs.sendMessage(tabId, message);
   }
 }
 
@@ -1352,6 +1398,7 @@ function routeTab() {
 }
 
 async function init() {
+  pendingFill = await readPendingFill();
   if (IS_TAB) {
     document.body.classList.add("tab");
     document.title = "KeyForge 2FA";
