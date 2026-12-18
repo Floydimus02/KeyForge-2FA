@@ -25,6 +25,9 @@
   ],
   "background": {
     "scripts": [
+      "crypto.js",
+      "totp.js",
+      "storage.js",
       "background.js"
     ]
   },
@@ -55,5 +58,13 @@
       "run_at": "document_idle",
       "all_frames": true
     }
-  ]
+  ],
+  "commands": {
+    "fill-code": {
+      "suggested_key": {
+        "default": "Alt+Shift+K"
+      },
+      "description": "Fill the code for the current site"
+    }
+  }
 }

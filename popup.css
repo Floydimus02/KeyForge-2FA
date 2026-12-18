@@ -354,3 +354,4 @@ select.input { appearance: none; -moz-appearance: none; padding-right: 36px; cur
 .text-btn { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-ink); font-size: 13px; font-weight: 500; }
 .text-btn:hover { color: var(--accent-hover); text-decoration: underline; }
 body.tab #qr-options .two { grid-template-columns: 1fr; }
+.kbd { font-family: var(--font); font-size: 12px; font-weight: 500; color: var(--sub); background: var(--well); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 8px; padding: 4px 8px; white-space: nowrap; }

@@ -47,6 +47,7 @@ const els = {
   settingsBack: $("settings-back"), lockOpts: $("lock-opts"), openChangePw: $("open-change-pw"),
   toggleMatch: $("toggle-match"), toggleHide: $("toggle-hide"), toggleNext: $("toggle-next"),
   toggleSubmit: $("toggle-submit"), openBackup: $("open-backup"),
+  shortcutKeys: $("shortcut-keys"), shortcutChange: $("shortcut-change"),
   aboutVersion: $("about-version"), aboutGithub: $("about-github"), aboutLicense: $("about-license"),
   // Export and import
   backupBack: $("backup-back"), exportFormat: $("export-format"), exportTag: $("export-tag"),
@@ -305,23 +306,14 @@ async function detectHost() {
   currentHost = "";
   try {
     const tabs = await api.tabs.query({ active: true, currentWindow: true });
-    const url = new URL((tabs[0] && tabs[0].url) || "");
-    if (url.protocol === "http:" || url.protocol === "https:") {
-      currentHost = url.hostname.toLowerCase().replace(/^www\./, "");
-    }
+    currentHost = Store.hostOf(tabs[0] && tabs[0].url);
   } catch (e) { /* no tab or no URL */ }
 }
 
 // An account matches the current site through its saved website, or, when it
 // has none, when the service name is one of the host's labels
 // (GitHub -> github.com, Google -> accounts.google.com).
-function matchesSite(acc) {
-  if (!currentHost) return false;
-  if (acc.website) return currentHost === acc.website || currentHost.endsWith("." + acc.website);
-  const token = (acc.issuer || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (token.length < 3) return false;
-  return currentHost.split(".").slice(0, -1).includes(token);
-}
+function matchesSite(acc) { return Store.matchHost(acc, currentHost); }
 
 // ---- Sorting and filtering ----
 function matchesFilter(acc) {
@@ -774,6 +766,7 @@ async function saveForm(addAnother) {
 // ---- Settings ----
 function openSettings() {
   paintSettings();
+  paintShortcut();
   showView("settings");
 }
 function paintSettings() {
@@ -813,6 +806,23 @@ async function toggleHideOnOpen() {
   updateHideButton();
   tick();
 }
+// The keyboard shortcut that fills the matched code, as Firefox has it now.
+async function paintShortcut() {
+  try {
+    const all = await api.commands.getAll();
+    const cmd = all.find((c) => c.name === "fill-code");
+    els.shortcutKeys.textContent = (cmd && cmd.shortcut) ? cmd.shortcut.replace(/\+/g, " + ") : "Not set";
+  } catch (e) {
+    els.shortcutKeys.textContent = "Not set";
+  }
+}
+async function changeShortcut() {
+  if (api.commands && typeof api.commands.openShortcutSettings === "function") {
+    try { await api.commands.openShortcutSettings(); if (!IS_TAB) window.close(); return; } catch (e) { /* fall through */ }
+  }
+  showToast("In Firefox: Add-ons and themes, the gear icon, Manage Extension Shortcuts.");
+}
+
 function fillAbout() {
   try { els.aboutVersion.textContent = api.runtime.getManifest().version; } catch (e) { /* ignore */ }
   els.aboutGithub.href = GITHUB_URL;
@@ -1286,6 +1296,7 @@ function bindEvents() {
   els.toggleHide.addEventListener("click", toggleHideOnOpen);
   els.toggleNext.addEventListener("click", () => togglePref("showNext"));
   els.toggleSubmit.addEventListener("click", () => togglePref("submit"));
+  els.shortcutChange.addEventListener("click", changeShortcut);
   els.openChangePw.addEventListener("click", openChangePassword);
   els.openBackup.addEventListener("click", openBackup);
   els.cpSubmit.addEventListener("click", changePassword);

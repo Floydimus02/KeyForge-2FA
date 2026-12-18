@@ -32,6 +32,7 @@ You press Fill. I type the code, press Enter and step aside.
 |---|---|
 | On this site | The code for the site in your current tab, at the top, with a Fill button |
 | Fill | The code typed into the page's code box (or split across one-digit boxes), Enter pressed, and the popup closed. Only the main page and same-origin frames, never a third-party frame |
+| Keyboard shortcut | **Alt+Shift+K** fills the code for the site you're on without opening the popup. A tick on my icon confirms it |
 | Codes | Every account's live code, with one shared bar for when they change |
 | Next code | Optional: in a code's last 15 seconds, the next one shows underneath, on the main page and in the details |
 | Account details | The full code, Copy, Fill, the website, the QR code, Edit and Delete |
@@ -51,6 +52,7 @@ SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes fol
 
 - **Main frame only.** When you press Fill, I type the code into the page you're on, or into a frame from that same site. A third-party frame inside the page (an advert, a widget, a hostile embed) never receives it, even if it shows a code box. It doesn't even get a reply.
 - **Fill, Enter, gone.** I type the code, press Enter for you and close. Six separate digit boxes? I fill each one. Prefer to press Enter yourself? Turn it off in Settings.
+- **One key, no clicks.** Press **Alt+Shift+K** on a sign-in page and I fill the matching code, press Enter and show a tick on my icon. Locked, or two accounts for the site? I open so you can unlock or choose. A code with under two seconds left? I wait for the fresh one.
 - **Scan without a camera.** Setting up 2FA? Press **Scan this page** and I read the QR code straight off the site. Or paste a screenshot.
 - **The right code, first.** I match your current tab to each account's website. No website saved? I match by service name, so Google finds accounts.google.com.
 - **Encrypted at rest.** AES-256-GCM, with a key made from your master password by PBKDF2 over 600,000 rounds. On disk there is only ciphertext.
@@ -146,7 +148,7 @@ KeyForge-2FA/
 ├── storage.js        Vault lifecycle, session key, migration from 1.1
 ├── migration.js      The one-QR-for-all-accounts format (otpauth-migration://)
 ├── content.js        Fills the code box (or digit boxes) and presses Enter, main frame and same-origin only
-├── background.js     Auto-lock alarm
+├── background.js     Auto-lock alarm and the fill shortcut
 ├── fonts/            Inter (latin, variable weight) and its licence
 ├── vendor/           QR generator and QR reader (both MIT)
 ├── icons/            Toolbar icon
@@ -160,7 +162,8 @@ KeyForge-2FA/
 |---|---|
 | Add an account | Click **+**. On the site's 2FA setup page, press **Scan this page**. Or press **Upload QR** (opens a tab), paste a screenshot with Ctrl+V, or type the secret key. A whole `otpauth://` link fills every field |
 | Link it to a site | Type the website, or press the **Use** shortcut under the field to take the current site |
-| Sign in | On the site, press **Fill** under "On this site". I fill, press Enter and close |
+| Sign in | Press **Alt+Shift+K** on the site. Or open me and press **Fill** under "On this site". I fill, press Enter and close |
+| Change the shortcut | Settings, **Change shortcut**, or in Firefox: Add-ons and themes, the gear icon, **Manage Extension Shortcuts** |
 | Copy a code | Press the copy icon, or open the account and press **Copy code** |
 | See the next code | Settings, **Show the next code** |
 | Hide codes | Press the eye. For every time I open: Settings, **Hide codes on open** |
@@ -187,14 +190,15 @@ KeyForge-2FA/
 1. **Change the look.** Every colour, radius and shadow is a token under `:root` at the top of `popup.css`. Change `--accent` and the whole interface follows.
 2. **Change the timer warning.** `LOW_SECONDS` at the top of `popup.js` sets when the bar turns amber.
 3. **Change the fill rules.** `isTrustedFrame()` in `content.js` decides which frames may fill; `HINT_PATTERN` and `score()` decide what counts as a code box; `pressEnter()` decides how a code is submitted.
-4. **Change the next-code window.** `NEXT_WINDOW` at the top of `popup.js` (15 seconds).
-5. **Test it.** Load it from `about:debugging` as above. Every change shows the next time you open the popup.
+4. **Change the default shortcut.** `commands` in `manifest.json` (`Alt+Shift+K`). Users can override it in Firefox.
+5. **Change the next-code window.** `NEXT_WINDOW` at the top of `popup.js` (15 seconds).
+6. **Test it.** Load it from `about:debugging` as above. Every change shows the next time you open the popup.
 
 ## Changelog
 
 | Version | Date | What changed |
 |---|---|---|
-| 1.2.0 | December 2026 | New design in the Vault style. Website match. Fill that presses Enter, fills digit boxes and closes the popup, restricted to the main page and same-origin frames. Next code in the last 15 seconds. Scan the QR code on the current page, or paste a screenshot. One export page: JSON, encrypted JSON, HTML, TXT and a single QR for all accounts. One import button that detects the format, including Google migration QR codes and Aegis JSON. Export, import and QR upload open in a tab so file dialogs work. One shared timer. Account detail sheet. Adjustable auto-lock. Hide codes. Six sort orders with drag to reorder |
+| 1.2.0 | December 2026 | New design in the Vault style. Website match. Keyboard shortcut (Alt+Shift+K) to fill the matched code. Fill that presses Enter, fills digit boxes and closes the popup, restricted to the main page and same-origin frames. Next code in the last 15 seconds. Scan the QR code on the current page, or paste a screenshot. One export page: JSON, encrypted JSON, HTML, TXT and a single QR for all accounts. One import button that detects the format, including Google migration QR codes and Aegis JSON. Export, import and QR upload open in a tab so file dialogs work. One shared timer. Account detail sheet. Adjustable auto-lock. Hide codes. Six sort orders with drag to reorder |
 | 1.1.0 | 2026 | Encrypted backup, multi-format import and export, QR codes, sort |
 | 1.0.0 | June 2026 | First release |
 

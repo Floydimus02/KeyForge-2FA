@@ -203,9 +203,33 @@ const Store = (() => {
     await api.storage.session.remove([SESS_KEY, SESS_LOCKAT]);
   }
 
+  // Does this account belong to the site at this hostname? Through its saved
+  // website, or, when it has none, when the service name is one of the
+  // host's labels (GitHub -> github.com, Google -> accounts.google.com).
+  function matchHost(acc, host) {
+    if (!host) return false;
+    if (acc.website) return host === acc.website || host.endsWith("." + acc.website);
+    const token = (acc.issuer || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (token.length < 3) return false;
+    return host.split(".").slice(0, -1).includes(token);
+  }
+
+  // The hostname of a page URL, without "www.", or "" for non-web pages.
+  function hostOf(url) {
+    try {
+      const u = new URL(url || "");
+      if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+      return u.hostname.toLowerCase().replace(/^www\./, "");
+    } catch (e) {
+      return "";
+    }
+  }
+
   return {
     normalise,
     cleanWebsite,
+    matchHost,
+    hostOf,
     hasVault,
     getVault,
     getLegacyAccounts,
