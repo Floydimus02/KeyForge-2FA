@@ -1,7 +1,9 @@
 // content.js
-// Runs on every page (and frame), idle until the popup asks it to fill a code.
-// It locates the most likely one-time-code field and writes the value, firing
-// the events that modern web frameworks listen for.
+// Runs on every page and frame, idle until the popup asks it to fill a code.
+// It sends nothing anywhere. When asked, it looks at input fields' attributes
+// to find the most likely one-time-code field and writes the value, firing
+// the events that modern web frameworks listen for. Only the main page and
+// frames from the same origin fill.
 
 (() => {
   "use strict";
@@ -92,20 +94,45 @@
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
+  // Security: KeyForge fills only the main page and frames from the same
+  // origin as the main page. A third-party frame (an advert, a widget, a
+  // hostile embed) never receives a code, even if it shows a code-like field.
+  function isTrustedFrame() {
+    if (window.top === window) {
+      return true;
+    }
+    try {
+      // Reading the top frame's origin throws when it is cross-origin.
+      return self.origin !== "null" && window.top.location.origin === window.location.origin;
+    } catch (e) {
+      return false;
+    }
+  }
+
   api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!message || message.type !== "KEYFORGE_FILL") {
       return false;
     }
 
+    // Untrusted frames stay silent: no fill, no reply.
+    if (!isTrustedFrame()) {
+      return false;
+    }
+
     const target = findTarget();
-    if (!target) {
-      sendResponse({ ok: false, reason: "No one-time-code field found on this page." });
+    if (target) {
+      target.focus();
+      setValue(target, String(message.code));
+      sendResponse({ ok: true });
       return true;
     }
 
-    target.focus();
-    setValue(target, String(message.code));
-    sendResponse({ ok: true });
-    return true;
+    // Only the main page reports "no field", and it waits briefly so a
+    // same-origin frame that did fill can answer first.
+    if (window.top === window) {
+      setTimeout(() => sendResponse({ ok: false, reason: "No one-time-code field found on this page." }), 250);
+      return true;
+    }
+    return false;
   });
 })();

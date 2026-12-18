@@ -18,6 +18,16 @@ const Store = (() => {
     return "acc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
   }
 
+  // Reduce "https://www.GitHub.com/login" to "github.com".
+  function cleanWebsite(value) {
+    let v = String(value || "").trim().toLowerCase();
+    if (!v) return "";
+    v = v.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+    v = v.split(/[/?#:]/)[0];
+    v = v.replace(/^www\./, "");
+    return /^[a-z0-9.-]+\.[a-z0-9-]+$/.test(v) ? v : "";
+  }
+
   function normalise(account) {
     return {
       id: account.id || newId(),
@@ -27,7 +37,10 @@ const Store = (() => {
       algorithm: (account.algorithm || "SHA1").toUpperCase(),
       digits: Number(account.digits) || 6,
       period: Number(account.period) || 30,
-      createdAt: account.createdAt || Date.now()
+      createdAt: account.createdAt || Date.now(),
+      website: cleanWebsite(account.website),
+      uses: Number(account.uses) || 0,
+      order: Number.isFinite(account.order) ? account.order : null
     };
   }
 
@@ -154,10 +167,12 @@ const Store = (() => {
     return Boolean(api.storage && api.storage.session);
   }
 
+  // timeoutMs of 0 means "no auto-lock": the key stays cached until the
+  // browser closes, which clears storage.session. lockAt is then 0.
   async function saveSession(key, timeoutMs) {
     if (!sessionAvailable()) return null;
     const raw = await VaultCrypto.exportKeyRaw(key);
-    const lockAt = Date.now() + timeoutMs;
+    const lockAt = timeoutMs > 0 ? Date.now() + timeoutMs : 0;
     await api.storage.session.set({ [SESS_KEY]: raw, [SESS_LOCKAT]: lockAt });
     return lockAt;
   }
@@ -178,7 +193,7 @@ const Store = (() => {
     if (!sessionAvailable()) return null;
     const r = await api.storage.session.get([SESS_KEY]);
     if (!r[SESS_KEY]) return null;
-    const lockAt = Date.now() + timeoutMs;
+    const lockAt = timeoutMs > 0 ? Date.now() + timeoutMs : 0;
     await api.storage.session.set({ [SESS_LOCKAT]: lockAt });
     return lockAt;
   }
@@ -190,6 +205,7 @@ const Store = (() => {
 
   return {
     normalise,
+    cleanWebsite,
     hasVault,
     getVault,
     getLegacyAccounts,

@@ -1,168 +1,203 @@
-# KeyForge 2FA
+<img src="Screenshots/01_hero.png" alt="KeyForge 2FA: your codes, one click away">
 
-A private, offline, open-source two-factor (TOTP) authenticator that lives
-in your Firefox toolbar.
+<a href="https://addons.mozilla.org/firefox/addon/keyforge-2fa/"><img src="https://img.shields.io/badge/Firefox-Add%20to%20Firefox%20%E2%86%92-2F80FF?style=flat&logo=firefox" alt="Add KeyForge 2FA to Firefox"></a>
+<a href="https://github.com/Floydimus02/KeyForge-2FA/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/KeyForge-2FA?style=social" alt="GitHub stars"></a><br>
+Version 1.2.0 · Firefox 142 and later · Free and open source
 
-[![Licence: GPL-3.0](https://img.shields.io/badge/Licence-GPL--3.0-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
-![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)
-![Firefox](https://img.shields.io/badge/Firefox-142%2B-orange.svg)
+## Where is your code?
 
-[![Download](https://img.shields.io/badge/Download-Firefox_Add--on-blue?logo=firefox)](https://addons.mozilla.org/firefox/addon/keyforge-2fa/)
+A site asks for a six-digit code. Your phone is in the other room.
 
-> Your codes, your machine, your keys.
+You fetch it. Unlock it. Open the app. Scroll past forty accounts. Squint. Type. The code rolls over on the fifth digit.
 
----
+Dozens of times a day.
 
-![KeyForge 2FA — vault](Screenshots/01_hero.png)
+Meanwhile the number you need is a few lines of maths your computer could do in a millisecond.
 
-## Why this exists
+## I'm KeyForge.
 
-Reaching for your phone every single time a website asks for a six-digit code
-is a small, relentless friction. Unlock the phone, find the authenticator app,
-scroll to the right account, squint at the number, type it before it rolls
-over. Dozens of times a day.
+I live in your Firefox toolbar. I know which site you're on, I put its code first, and I type it in when you say so.
 
-KeyForge moves that ritual to where you already are — the browser. Your
-two-factor codes sit one click from the login form, generated locally, with no
-phone in the loop. It was built to scratch exactly that itch: stop context-
-switching to a handset for a number a computer can produce itself.
+Your secrets never leave this computer. I have no server, no account and no tracker. Lock me and I'm a sealed box: without your master password, a copy of your browser is useless to anyone.
 
-## What it does
+You press Fill. I do the rest.
 
-KeyForge generates **TOTP** codes (the rotating six- or eight-digit codes used
-by GitHub, Google, AWS, and most services) entirely inside Firefox. Every
-secret is encrypted at rest behind a master password. Nothing is ever sent
-anywhere — there are no servers, no accounts, no telemetry.
+<p align="center">
+  <img src="Screenshots/02_codes.png" alt="The vault, with the code for the current site at the top">
+</p>
 
-The code engine implements RFC 6238 and is verified against that standard's
-published reference test vectors.
+## Everything I do
 
-## Features
-
-| Feature | Detail |
+| Element | What you get |
 |---|---|
-| Generate codes | Live TOTP codes with a per-account countdown ring |
-| Add | Manual entry (issuer, label, base32 secret) or paste an `otpauth://` URI |
-| Edit / Delete | Change any field; delete with confirmation |
-| Copy | One click copies the current code to the clipboard |
-| Auto-fill | Detects the one-time-code field on the active tab and fills it |
-| Sort | Issuer A–Z / Z–A, or by date added (newest / oldest) |
-| Filter | Type to narrow the list |
-| Encrypted backup | Export and import a password-protected vault file (recommended) |
-| Multi-format I/O | Symmetric export **and** import: encrypted JSON, plain JSON, text, HTML, and QR |
-| QR codes | Display and download a QR per account; import by uploading QR images |
-| Master password | Required to unlock; change it any time you know the current one |
-| Auto-lock | The key is cached in memory for 15 minutes, then wiped |
+| On this site | The code for the site in your current tab, at the top, with a Fill button |
+| Fill | The code typed into the page's one-time-code field. Only the main page and same-origin frames, never a third-party frame |
+| Codes | Every account's live code, with one shared bar for when they change |
+| Account details | The full code, Copy, Fill, the website, the QR code, Edit and Delete |
+| Add | Upload a QR image, type the details, or paste a whole `otpauth://` link |
+| Two logins, one service | Each row shows its account name, so personal and work stay apart |
+| Search | By service, account or website |
+| Sort | A to Z, Z to A, Newest first, Oldest first, Most used first, Custom order with drag to reorder |
+| Hide codes | One tap hides every code; a setting hides them each time I open |
+| Master password | Encrypts every secret; change it whenever you know the current one |
+| Auto-lock | 5 min, 15 min, 30 min, 1 hour, or Off |
+| Backups | Encrypted backup, plain backup, QR codes and a printable QR sheet |
+| Import | Encrypted backups, `otpauth://` text files, KeyForge 1.1 JSON, QR images and pasted links |
 
-Supports SHA1 / SHA256 / SHA512, 6 or 8 digits, and a 10–120 second period.
+SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes follow RFC 6238 and pass its published test vectors.
 
-## Security mechanism
+## Function
 
-KeyForge is built so that a copy of your browser profile is not enough to read
-your secrets.
+- **Main frame only.** When you press Fill, I type the code into the page you're on, or into a frame from that same site. A third-party frame inside the page (an advert, a widget, a hostile embed) never receives it, even if it shows a code box. It doesn't even get a reply.
+- **The right code, first.** I match your current tab to each account's website. No website saved? I match by service name, so Google finds accounts.google.com.
+- **Encrypted at rest.** AES-256-GCM, with a key made from your master password by PBKDF2 over 600,000 rounds. On disk there is only ciphertext.
+- **Locked when you leave.** Pick the idle time and I wipe my key from memory when it runs out. Turn auto-lock off and I still lock when Firefox closes.
+- **Offline, always.** No network calls, no servers, no analytics. Even the typeface ships inside me. My manifest declares that I collect no data.
+- **Touch only when asked.** My page script sits idle until you press Fill. It looks at input fields to find the code box, writes the code, and sends nothing anywhere.
+- **Yours to move.** Standard `otpauth://` links and QR codes take your accounts to almost any authenticator app.
+- **Readable in an afternoon.** Plain JavaScript, no build step, no frameworks. Two small, vendored QR libraries.
 
-| Layer | Choice |
+## Form
+
+- **One glance, one answer.** The code you need sits on top. Everything else waits below.
+- **One timer.** A single bar shows when every code changes, in place of a ring on every row. It turns amber in the last seven seconds.
+- **Colour that means something.** Blue is the action. Green means encrypted. Orange means plain text, handle with care. Red deletes.
+- **Made for one hand.** Details, forms and confirmations rise as sheets. Escape closes them. Nothing jumps under your cursor.
+- **Private in a tap.** The eye hides every code: on a shared screen, in a meeting, on a call.
+- **Calm to look at.** White space, one typeface (Inter), one accent. Nothing else competes for your attention.
+- **Accessible.** Real buttons and labels throughout, readable contrast, every icon named for screen readers, and motion that stops when your system asks for less.
+
+<p align="center">
+  <img src="Screenshots/04_autofill.png" alt="KeyForge filling a code into a verification page">
+</p>
+
+## I stay yours
+
+| Layer | How |
 |---|---|
 | Key derivation | PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte random salt |
-| Encryption | AES-256-GCM, fresh 12-byte random IV per write |
-| Integrity | GCM's authentication tag detects tampering and wrong passwords |
-| On disk | `storage.local` holds only `{ salt, iterations, iv, ciphertext }` — never the secrets or the password |
-| In memory | The derived key is cached in `storage.session` (in-memory, cleared on browser close); decrypted codes exist only while the popup is open |
-| Network | None. No servers, no sync, no analytics |
+| Encryption | AES-256-GCM, a fresh 12-byte random IV on every write |
+| Integrity | GCM's authentication tag catches tampering and wrong passwords |
+| On disk | Only the encrypted vault, plus display settings (sort, auto-lock time, switches). Secrets, names, websites and usage counts are all inside the encryption |
+| In memory | My key sits in Firefox's session storage, held in memory and cleared when Firefox closes. Decrypted codes exist only while my popup is open |
+| Filling | Main page and same-origin frames only |
+| Network | None |
 
-**There is no password recovery.** Forgetting the master password means the
-vault is unrecoverable, by design. Keep an encrypted backup and remember the
-password.
+**There is no password recovery.** Forget the master password and the vault cannot be opened. That is deliberate. Keep an encrypted backup and remember its password.
 
-Two honest limits worth stating plainly:
+Two honest limits:
 
-- **PBKDF2, not Argon2.** The Web Crypto API has no native Argon2, and KeyForge
-  ships zero dependencies. 600,000 PBKDF2 iterations is a sound 2026 floor, but
-  a weak master password is still the weakest link — choose a long passphrase.
-- **Plain-text export is plain text.** The JSON and URI exports contain raw
-  secrets and exist only for migration. Prefer the encrypted backup.
+- **PBKDF2, not Argon2.** Firefox's Web Crypto has no Argon2, and I ship no crypto libraries. 600,000 rounds is a sound floor, but a long passphrase is still your best defence.
+- **Plain exports are plain text.** The plain backup, QR codes and QR sheet hold raw secrets. Use them to move, then delete them.
 
-## Install
+## Take your codes anywhere
 
-### From Firefox Add-ons (recommended)
+| Export | Format | Encrypted | Works with |
+|---|---|---|---|
+| Encrypted backup | KeyForge vault file (`.json`) | Yes | KeyForge |
+| Plain backup | One `otpauth://` link per line (`.txt`) | No | KeyForge, and apps that import `otpauth://` text lists |
+| QR codes | One per account, on screen or as PNG | No | Almost every authenticator app, Google Authenticator and Aegis included |
+| Printable QR sheet | One high-resolution PNG, A4 width at 300 dpi | No | Any app that scans QR codes |
 
-1. Open the [KeyForge 2FA listing](https://addons.mozilla.org/firefox/addon/keyforge-2fa/) on addons.mozilla.org in Firefox.
+Google Authenticator can't import files, so scan the QR codes into it. Other apps differ in what they import; check yours before you rely on the plain backup.
+
+<p align="center">
+  <img src="Screenshots/05_private.png" alt="Settings and the export screen">
+</p>
+
+## Get started
+
+**From Firefox Add-ons**
+1. Open the [KeyForge 2FA listing](https://addons.mozilla.org/firefox/addon/keyforge-2fa/) in Firefox.
 2. Click **Add to Firefox** and approve the permissions.
-3. KeyForge appears in the toolbar.
+3. Click my icon in the toolbar and create your master password.
 
-Firefox delivers updates automatically — no manual steps.
+Firefox installs my updates on its own.
 
-[![Download](https://img.shields.io/badge/Download-Firefox_Add--on-blue?logo=firefox)](https://addons.mozilla.org/firefox/addon/keyforge-2fa/)
-
-### From source (for development)
-
+**From source**
 1. Download or clone this repository.
 2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on…** and select `manifest.json`.
-4. On first open, set a master password (no minimum length, but short is weak).
+3. Click **Load Temporary Add-on…** and choose `manifest.json`.
 
-A temporary add-on is removed when Firefox restarts.
+Firefox removes a temporary add-on when it restarts.
 
-## Screenshots
+**Coming from 1.1?** Your vault carries over untouched and your sort order maps across. Your accounts have no website yet, so I match them by name until you add one under **Edit details**.
 
-| | |
+**What's inside**
+
+```
+KeyForge-2FA/
+├── manifest.json     Extension definition (Manifest V3, Firefox)
+├── popup.html        Every screen and sheet
+├── popup.css         The design system: tokens, components, layout
+├── popup.js          The controller: vault, codes, website match, backups
+├── totp.js           Base32, HMAC codes, otpauth:// parse and build
+├── crypto.js         PBKDF2 and AES-256-GCM
+├── storage.js        Vault lifecycle, session key, migration
+├── content.js        Finds and fills the code box, main frame and same-origin only
+├── background.js     Auto-lock alarm
+├── fonts/            Inter (latin, variable weight) and its licence
+├── vendor/           QR generator and QR reader (both MIT)
+├── icons/            Toolbar icon
+├── Screenshots/      Images for this page and the store
+└── LICENSE
+```
+
+## Day to day
+
+| To | Do |
 |---|---|
-| ![Vault](Screenshots/02_codes.png) | ![Master password](Screenshots/03_encrypted.png) |
-| ![Autofill](Screenshots/04_autofill.png) | ![Private](Screenshots/05_private.png) |
+| Add an account | Click **+**. Upload the QR image from the site's 2FA setup page, or reveal its secret key with "can't scan" and paste it. A whole `otpauth://` link fills every field |
+| Link it to a site | Type the website, or press the **Use** shortcut under the field to take the current site |
+| Sign in | On the site, press **Fill** under "On this site" |
+| Copy a code | Press the copy icon, or open the account and press **Copy code** |
+| Hide codes | Press the eye. For every time I open: Settings, **Hide codes on open** |
+| Reorder | Sort menu, **Custom order**, then drag the handle on each row |
+| Change auto-lock | Settings, **Auto-lock** |
+| Back up | Settings, **Export and import**, **Encrypted backup** |
+| Restore | Settings, **Export and import**, Import, **Encrypted backup**, then the password in use when you made it |
+| Move to another app | Export **QR codes** and scan them, or print the **Printable QR sheet** |
+| Change the master password | Settings, **Change master password**. You need the current one |
 
-[![Download](https://img.shields.io/badge/Download-Firefox_Add--on-blue?logo=firefox)](https://addons.mozilla.org/firefox/addon/keyforge-2fa/)
+## Permissions
 
-## Usage
-
-- **Add an account:** click **+**. On a service's 2FA setup screen, use the
-  "can't scan / manual entry" link to reveal the base32 secret, then paste it.
-  Or paste the full `otpauth://totp/...` URI.
-- **Use a code:** click the code to copy it, or use the auto-fill button (▸) to
-  write it into the one-time-code field on the current tab.
-- **Back up:** Settings → Export encrypted. Restore with Import encrypted.
-- **Change the master password:** Settings → Change master password (requires
-  the current password).
-
-## Project layout
-
-| File | Role |
+| Permission | Why I need it |
 |---|---|
-| `manifest.json` | Extension definition (Manifest V3, Firefox) |
-| `popup.html` / `popup.css` / `popup.js` | The toolbar interface and all controls |
-| `totp.js` | Base32 decode, HMAC code generation, `otpauth://` parse/build |
-| `crypto.js` | PBKDF2 derivation and AES-256-GCM encrypt/decrypt |
-| `storage.js` | Vault lifecycle, session-key cache, plaintext migration |
-| `content.js` | Locates and fills the one-time-code field on a page |
-| `background.js` | Alarm-driven auto-lock |
-| `icons/icon.svg` | Toolbar icon |
+| `storage` | Keep the encrypted vault and your display settings |
+| `tabs` | Read the current tab's address for "On this site", and send the code to that tab when you press Fill |
+| `clipboardWrite` | Copy a code when you ask |
+| `alarms` | Run auto-lock |
+| Page script on all sites | Wait idle until you press Fill, then type the code. Main frame and same-origin frames only |
 
-[![Download](https://img.shields.io/badge/Download-Firefox_Add--on-blue?logo=firefox)](https://addons.mozilla.org/firefox/addon/keyforge-2fa/)
+## Make it yours
 
-## Open source
+1. **Change the look.** Every colour, radius and shadow is a token under `:root` at the top of `popup.css`. Change `--accent` and the whole interface follows.
+2. **Change the timer warning.** `LOW_SECONDS` at the top of `popup.js` sets when the bar turns amber.
+3. **Change the fill rules.** `isTrustedFrame()` in `content.js` decides which frames may fill; `HINT_PATTERN` and `score()` decide what counts as a code box.
+4. **Test it.** Load it from `about:debugging` as above. Every change shows the next time you open the popup.
 
-KeyForge's source is public so anyone can audit it: offline-first, no telemetry,
-no network calls, readable in an afternoon. It is licensed under the **GNU
-General Public License v3.0** — free to use, study, modify, and redistribute.
-Any distributed version, modified or not, must remain under GPL-3.0 with source
-available; it can never be made closed-source or proprietary.
+## Changelog
 
-Issues and pull requests are welcome; by contributing you agree your
-contribution is licensed under GPL-3.0.
+| Version | Date | What changed |
+|---|---|---|
+| 1.2.0 | December 2026 | New design. Website match with one-click fill. Fill restricted to the main page and same-origin frames. One shared timer. Account detail sheet. Adjustable auto-lock. Hide codes. Six sort orders with drag to reorder. Standard-format exports and a printable QR sheet. Delete confirmation inside the sheet |
+| 1.1.0 | 2026 | Encrypted backup, multi-format import and export, QR codes, sort |
+| 1.0.0 | June 2026 | First release |
 
-- **Repository:** https://github.com/Floydimus02/KeyForge-2FA
-- **Licence:** [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) — see [LICENSE](LICENSE)
+## Built with
+
+| Component | Licence |
+|---|---|
+| [Inter](https://github.com/rsms/inter) typeface | SIL Open Font License 1.1, see [fonts/OFL.txt](fonts/OFL.txt) |
+| [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase | MIT |
+| [jsQR](https://github.com/cozmo/jsQR) by Cosmo Wolfe | MIT |
+
+Every name and code in these screenshots is made up.
 
 ## Licence
 
+[![Licence: GPL-3.0](https://img.shields.io/badge/Licence-GPL--3.0-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
+
 Copyright (C) 2026 Floydimus.
 
-KeyForge 2FA is free software: you can redistribute it and/or modify it under
-the terms of the GNU General Public License as published by the Free Software
-Foundation, version 3. This program is distributed in the hope that it will be
-useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [LICENSE](LICENSE)
-file for the full text, or <https://www.gnu.org/licenses/gpl-3.0.html>.
-
----
-
-KeyForge 2FA · version 1.0.0 · released June 2026
+KeyForge 2FA is free software under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html). Any distributed version, modified or not, must remain open under the same licence; it can never be made closed-source or proprietary. Issues and pull requests are welcome, and by contributing you agree your work is licensed the same way. It is distributed without any warranty. See [LICENSE](LICENSE) for the full text.
