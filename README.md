@@ -1,8 +1,18 @@
 <img src="Screenshots/01_hero.png" alt="KeyForge 2FA: your codes, one click away">
 
-<a href="https://addons.mozilla.org/firefox/addon/keyforge-2fa/"><img src="https://img.shields.io/badge/Firefox-Add%20to%20Firefox%20%E2%86%92-2F80FF?style=flat&logo=firefox" alt="Add KeyForge 2FA to Firefox"></a>
-<a href="https://github.com/Floydimus02/KeyForge-2FA/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/KeyForge-2FA?style=social" alt="GitHub stars"></a><br>
-Version 1.2.3 · Firefox 142 and later · Free and open source
+<p>
+  <a href="https://addons.mozilla.org/firefox/addon/keyforge-2fa/"><img src="https://img.shields.io/badge/Firefox-Add%20to%20Firefox%20%E2%86%92-2F80FF?style=flat&logo=firefox" alt="Add KeyForge 2FA to Firefox"></a>
+  <a href="https://github.com/Floydimus02/KeyForge-2FA/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/KeyForge-2FA?style=social" alt="GitHub stars"></a>
+  <a href="https://github.com/Floydimus02/KeyForge-2FA/forks"><img src="https://img.shields.io/github/forks/Floydimus02/KeyForge-2FA?style=social" alt="GitHub forks"></a>
+</p>
+
+<p>
+  <a href="https://addons.mozilla.org/firefox/addon/keyforge-2fa/"><img src="https://img.shields.io/amo/v/%7B149ca564-fca6-45bf-832d-ec77c34bdcf4%7D?label=Add-on&logo=firefoxbrowser&color=FF7139" alt="Version on Firefox Add-ons"></a>
+  <a href="https://github.com/Floydimus02/KeyForge-2FA/blob/main/manifest.json"><img src="https://img.shields.io/github/manifest-json/v/Floydimus02/KeyForge-2FA?label=Version&color=2F80FF" alt="Version"></a>
+  <a href="https://www.mozilla.org/firefox/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FFloydimus02%2FKeyForge-2FA%2Fmain%2Fmanifest.json&query=%24.browser_specific_settings.gecko.strict_min_version&label=Firefox&suffix=%20and%20later&logo=firefoxbrowser&logoColor=white&color=FF7139" alt="Firefox version"></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img src="https://img.shields.io/badge/Licence-GPL--3.0-blue.svg" alt="Licence: GPL-3.0"></a>
+  <a href="https://github.com/Floydimus02/KeyForge-2FA"><img src="https://img.shields.io/badge/Free-Open%20source-0B7A5C" alt="Free and open source"></a>
+</p>
 
 ## Where is your code?
 
