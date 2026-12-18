@@ -20,7 +20,7 @@ I live in your Firefox toolbar. I know which site you're on, I put its code firs
 
 Your secrets never leave this computer. I have no server, no account and no tracker. Lock me and I'm a sealed box: without your master password, a copy of your browser is useless to anyone.
 
-You press Fill. I do the rest.
+You press Fill. I type the code, press Enter and step aside.
 
 <p align="center">
   <img src="Screenshots/02_codes.png" alt="The vault, with the code for the current site at the top">
@@ -31,40 +31,45 @@ You press Fill. I do the rest.
 | Element | What you get |
 |---|---|
 | On this site | The code for the site in your current tab, at the top, with a Fill button |
-| Fill | The code typed into the page's one-time-code field. Only the main page and same-origin frames, never a third-party frame |
+| Fill | The code typed into the page's code box (or split across one-digit boxes), Enter pressed, and the popup closed. Only the main page and same-origin frames, never a third-party frame |
 | Codes | Every account's live code, with one shared bar for when they change |
+| Next code | Optional: in a code's last 15 seconds, the next one shows underneath, on the main page and in the details |
 | Account details | The full code, Copy, Fill, the website, the QR code, Edit and Delete |
-| Add | Upload a QR image, type the details, or paste a whole `otpauth://` link |
+| Add | Scan the QR code on the page you're on, upload or paste a QR image, type the details, or paste a whole `otpauth://` link |
 | Two logins, one service | Each row shows its account name, so personal and work stay apart |
 | Search | By service, account or website |
 | Sort | A to Z, Z to A, Newest first, Oldest first, Most used first, Custom order with drag to reorder |
 | Hide codes | One tap hides every code; a setting hides them each time I open |
 | Master password | Encrypts every secret; change it whenever you know the current one |
 | Auto-lock | 5 min, 15 min, 30 min, 1 hour, or Off |
-| Backups | Encrypted backup, plain backup, QR codes and a printable QR sheet |
-| Import | Encrypted backups, `otpauth://` text files, KeyForge 1.1 JSON, QR images and pasted links |
+| Export | JSON, encrypted JSON, HTML, TXT, or one QR code that carries every account |
+| Import | One upload button for any file or QR image: I work out the format |
 
 SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes follow RFC 6238 and pass its published test vectors.
 
 ## Function
 
 - **Main frame only.** When you press Fill, I type the code into the page you're on, or into a frame from that same site. A third-party frame inside the page (an advert, a widget, a hostile embed) never receives it, even if it shows a code box. It doesn't even get a reply.
+- **Fill, Enter, gone.** I type the code, press Enter for you and close. Six separate digit boxes? I fill each one. Prefer to press Enter yourself? Turn it off in Settings.
+- **Scan without a camera.** Setting up 2FA? Press **Scan this page** and I read the QR code straight off the site. Or paste a screenshot.
 - **The right code, first.** I match your current tab to each account's website. No website saved? I match by service name, so Google finds accounts.google.com.
 - **Encrypted at rest.** AES-256-GCM, with a key made from your master password by PBKDF2 over 600,000 rounds. On disk there is only ciphertext.
 - **Locked when you leave.** Pick the idle time and I wipe my key from memory when it runs out. Turn auto-lock off and I still lock when Firefox closes.
 - **Offline, always.** No network calls, no servers, no analytics. Even the typeface ships inside me. My manifest declares that I collect no data.
 - **Touch only when asked.** My page script sits idle until you press Fill. It looks at input fields to find the code box, writes the code, and sends nothing anywhere.
-- **Yours to move.** Standard `otpauth://` links and QR codes take your accounts to almost any authenticator app.
+- **Yours to move.** One QR code in Google's migration format moves every account to Google Authenticator, Aegis or 2FAS in a single scan. Standard `otpauth://` links cover the rest.
+- **File dialogs that work.** Firefox closes a popup the moment a file dialog opens, so export, import and QR upload open in a tab of their own.
 - **Readable in an afternoon.** Plain JavaScript, no build step, no frameworks. Two small, vendored QR libraries.
 
 ## Form
 
 - **One glance, one answer.** The code you need sits on top. Everything else waits below.
 - **One timer.** A single bar shows when every code changes, in place of a ring on every row. It turns amber in the last seven seconds.
+- **Light to read.** Inter at regular and medium weights, thin line icons, soft grey cards on white, a rule under each card's title. The same quiet style as Vault.
 - **Colour that means something.** Blue is the action. Green means encrypted. Orange means plain text, handle with care. Red deletes.
 - **Made for one hand.** Details, forms and confirmations rise as sheets. Escape closes them. Nothing jumps under your cursor.
 - **Private in a tap.** The eye hides every code: on a shared screen, in a meeting, on a call.
-- **Calm to look at.** White space, one typeface (Inter), one accent. Nothing else competes for your attention.
+- **Calm to look at.** White space, one typeface, one accent. Nothing else competes for your attention.
 - **Accessible.** Real buttons and labels throughout, readable contrast, every icon named for screen readers, and motion that stops when your system asks for less.
 
 <p align="center">
@@ -80,7 +85,7 @@ SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes fol
 | Integrity | GCM's authentication tag catches tampering and wrong passwords |
 | On disk | Only the encrypted vault, plus display settings (sort, auto-lock time, switches). Secrets, names, websites and usage counts are all inside the encryption |
 | In memory | My key sits in Firefox's session storage, held in memory and cleared when Firefox closes. Decrypted codes exist only while my popup is open |
-| Filling | Main page and same-origin frames only |
+| Filling | Main page and same-origin frames only, and only when you press Fill |
 | Network | None |
 
 **There is no password recovery.** Forget the master password and the vault cannot be opened. That is deliberate. Keep an encrypted backup and remember its password.
@@ -88,18 +93,23 @@ SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes fol
 Two honest limits:
 
 - **PBKDF2, not Argon2.** Firefox's Web Crypto has no Argon2, and I ship no crypto libraries. 600,000 rounds is a sound floor, but a long passphrase is still your best defence.
-- **Plain exports are plain text.** The plain backup, QR codes and QR sheet hold raw secrets. Use them to move, then delete them.
+- **Plain exports are plain text.** JSON, HTML, TXT and the single QR hold raw secrets. Use them to move, then delete them.
 
 ## Take your codes anywhere
 
-| Export | Format | Encrypted | Works with |
-|---|---|---|---|
-| Encrypted backup | KeyForge vault file (`.json`) | Yes | KeyForge |
-| Plain backup | One `otpauth://` link per line (`.txt`) | No | KeyForge, and apps that import `otpauth://` text lists |
-| QR codes | One per account, on screen or as PNG | No | Almost every authenticator app, Google Authenticator and Aegis included |
-| Printable QR sheet | One high-resolution PNG, A4 width at 300 dpi | No | Any app that scans QR codes |
+Settings › **Export and import** opens in a tab. Pick a format from the menu and press Export.
 
-Google Authenticator can't import files, so scan the QR codes into it. Other apps differ in what they import; check yours before you rely on the plain backup.
+| Export | Encrypted | What it is | Works with |
+|---|---|---|---|
+| Encrypted JSON | Yes | Your whole vault, locked with your master password | KeyForge |
+| JSON | No | Every account with its secret, settings and `otpauth://` link | KeyForge, and any tool that reads JSON |
+| HTML | No | A printable page: QR code, secret and settings for each account | Any app that scans QR codes |
+| TXT | No | One `otpauth://` link per line | KeyForge, and apps that import `otpauth://` lists |
+| Single QR | No | One QR code carrying every account, in Google's `otpauth-migration://` format. Ten accounts per code; more make a numbered series | Google Authenticator, Aegis, 2FAS, KeyForge |
+
+The single QR has no room for a period, so accounts that don't use 30 seconds are left out and named on screen. Export those as TXT or HTML.
+
+**Import** is one button. Upload any of the files above, a QR image (even one holding several codes), an Aegis plain JSON export, or a KeyForge 1.1 file. I work out the format; encrypted files ask for their password. You can also drag files onto the box or paste `otpauth://` links. Exact duplicates are skipped.
 
 <p align="center">
   <img src="Screenshots/05_private.png" alt="Settings and the export screen">
@@ -133,8 +143,9 @@ KeyForge-2FA/
 ├── popup.js          The controller: vault, codes, website match, backups
 ├── totp.js           Base32, HMAC codes, otpauth:// parse and build
 ├── crypto.js         PBKDF2 and AES-256-GCM
-├── storage.js        Vault lifecycle, session key, migration
-├── content.js        Finds and fills the code box, main frame and same-origin only
+├── storage.js        Vault lifecycle, session key, migration from 1.1
+├── migration.js      The one-QR-for-all-accounts format (otpauth-migration://)
+├── content.js        Fills the code box (or digit boxes) and presses Enter, main frame and same-origin only
 ├── background.js     Auto-lock alarm
 ├── fonts/            Inter (latin, variable weight) and its licence
 ├── vendor/           QR generator and QR reader (both MIT)
@@ -147,16 +158,17 @@ KeyForge-2FA/
 
 | To | Do |
 |---|---|
-| Add an account | Click **+**. Upload the QR image from the site's 2FA setup page, or reveal its secret key with "can't scan" and paste it. A whole `otpauth://` link fills every field |
+| Add an account | Click **+**. On the site's 2FA setup page, press **Scan this page**. Or press **Upload QR** (opens a tab), paste a screenshot with Ctrl+V, or type the secret key. A whole `otpauth://` link fills every field |
 | Link it to a site | Type the website, or press the **Use** shortcut under the field to take the current site |
-| Sign in | On the site, press **Fill** under "On this site" |
+| Sign in | On the site, press **Fill** under "On this site". I fill, press Enter and close |
 | Copy a code | Press the copy icon, or open the account and press **Copy code** |
+| See the next code | Settings, **Show the next code** |
 | Hide codes | Press the eye. For every time I open: Settings, **Hide codes on open** |
 | Reorder | Sort menu, **Custom order**, then drag the handle on each row |
 | Change auto-lock | Settings, **Auto-lock** |
-| Back up | Settings, **Export and import**, **Encrypted backup** |
-| Restore | Settings, **Export and import**, Import, **Encrypted backup**, then the password in use when you made it |
-| Move to another app | Export **QR codes** and scan them, or print the **Printable QR sheet** |
+| Back up | Settings, **Export and import**, choose **Encrypted JSON**, press Export |
+| Restore | Settings, **Export and import**, **Upload a file or QR image**, then the password in use when you made it |
+| Move to another app | Export **Single QR** and scan it with the other app |
 | Change the master password | Settings, **Change master password**. You need the current one |
 
 ## Permissions
@@ -164,23 +176,25 @@ KeyForge-2FA/
 | Permission | Why I need it |
 |---|---|
 | `storage` | Keep the encrypted vault and your display settings |
-| `tabs` | Read the current tab's address for "On this site", and send the code to that tab when you press Fill |
+| `tabs` | Read the current tab's address for "On this site", send the code to that tab when you press Fill, and open export and import in a tab |
+| `activeTab` | Read the QR code on the current page when you press **Scan this page**. Only at that moment, only that tab |
 | `clipboardWrite` | Copy a code when you ask |
 | `alarms` | Run auto-lock |
-| Page script on all sites | Wait idle until you press Fill, then type the code. Main frame and same-origin frames only |
+| Page script on all sites | Wait idle until you press Fill, then type the code and press Enter. Main frame and same-origin frames only |
 
 ## Make it yours
 
 1. **Change the look.** Every colour, radius and shadow is a token under `:root` at the top of `popup.css`. Change `--accent` and the whole interface follows.
 2. **Change the timer warning.** `LOW_SECONDS` at the top of `popup.js` sets when the bar turns amber.
-3. **Change the fill rules.** `isTrustedFrame()` in `content.js` decides which frames may fill; `HINT_PATTERN` and `score()` decide what counts as a code box.
-4. **Test it.** Load it from `about:debugging` as above. Every change shows the next time you open the popup.
+3. **Change the fill rules.** `isTrustedFrame()` in `content.js` decides which frames may fill; `HINT_PATTERN` and `score()` decide what counts as a code box; `pressEnter()` decides how a code is submitted.
+4. **Change the next-code window.** `NEXT_WINDOW` at the top of `popup.js` (15 seconds).
+5. **Test it.** Load it from `about:debugging` as above. Every change shows the next time you open the popup.
 
 ## Changelog
 
 | Version | Date | What changed |
 |---|---|---|
-| 1.2.0 | December 2026 | New design. Website match with one-click fill. Fill restricted to the main page and same-origin frames. One shared timer. Account detail sheet. Adjustable auto-lock. Hide codes. Six sort orders with drag to reorder. Standard-format exports and a printable QR sheet. Delete confirmation inside the sheet |
+| 1.2.0 | December 2026 | New design in the Vault style. Website match. Fill that presses Enter, fills digit boxes and closes the popup, restricted to the main page and same-origin frames. Next code in the last 15 seconds. Scan the QR code on the current page, or paste a screenshot. One export page: JSON, encrypted JSON, HTML, TXT and a single QR for all accounts. One import button that detects the format, including Google migration QR codes and Aegis JSON. Export, import and QR upload open in a tab so file dialogs work. One shared timer. Account detail sheet. Adjustable auto-lock. Hide codes. Six sort orders with drag to reorder |
 | 1.1.0 | 2026 | Encrypted backup, multi-format import and export, QR codes, sort |
 | 1.0.0 | June 2026 | First release |
 

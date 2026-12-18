@@ -11,9 +11,18 @@ const GITHUB_URL = "https://github.com/Floydimus02/KeyForge-2FA";
 const LICENCE_URL = "https://www.gnu.org/licenses/gpl-3.0.html";
 const LOW_SECONDS = 7;          // the timer turns amber in the last seconds
 const SHARED_PERIOD = 30;       // the vault timer follows the standard 30 s step
+const NEXT_WINDOW = 15;         // the next code shows in the last 15 seconds
+
+// The popup cannot hold a system file dialog open: Firefox closes it as soon
+// as the dialog takes focus. Anything that picks a file (import, QR upload)
+// therefore runs in a full tab: the same page, opened with ?tab=1.
+const PARAMS = new URLSearchParams(location.search);
+const IS_TAB = PARAMS.has("tab");
+const START_VIEW = PARAMS.get("view") || "";
+const START_ID = PARAMS.get("id") || "";
 
 // ---- Preferences (not secret, kept in storage.local) ----
-const DEFAULT_PREFS = { sort: "az", autoLock: 15, matchSite: true, hideOnOpen: false };
+const DEFAULT_PREFS = { sort: "az", autoLock: 15, matchSite: true, hideOnOpen: false, showNext: false, submit: true };
 const LEGACY_SORT = { "issuer-asc": "az", "issuer-desc": "za", "added-desc": "new", "added-asc": "old" };
 let prefs = Object.assign({}, DEFAULT_PREFS);
 
@@ -33,30 +42,31 @@ const els = {
   listSection: $("list-section"), listTitle: $("list-title"), allList: $("all-list"),
   sort: $("sort"), customHint: $("custom-hint"), noResults: $("no-results"),
   empty: $("empty"), emptyAdd: $("empty-add"), emptyImport: $("empty-import"),
-  search: $("search"), lockLine: $("lock-line"), rowTemplate: $("row-template"),
+  search: $("search"), lockLine: $("lock-line"), rowTemplate: $("row-template"), brandSub: $("brand-sub"),
   // Settings
   settingsBack: $("settings-back"), lockOpts: $("lock-opts"), openChangePw: $("open-change-pw"),
-  toggleMatch: $("toggle-match"), toggleHide: $("toggle-hide"), openBackup: $("open-backup"),
+  toggleMatch: $("toggle-match"), toggleHide: $("toggle-hide"), toggleNext: $("toggle-next"),
+  toggleSubmit: $("toggle-submit"), openBackup: $("open-backup"),
   aboutVersion: $("about-version"), aboutGithub: $("about-github"), aboutLicense: $("about-license"),
-  // Backup
-  backupBack: $("backup-back"), tabExport: $("tab-export"), tabImport: $("tab-import"),
-  paneExport: $("pane-export"), paneImport: $("pane-import"),
-  exportEnc: $("export-enc"), exportPlain: $("export-plain"), exportQr: $("export-qr"), exportSheet: $("export-sheet"),
-  importEnc: $("import-enc"), importPlain: $("import-plain"), importQr: $("import-qr"),
+  // Export and import
+  backupBack: $("backup-back"), exportFormat: $("export-format"), exportTag: $("export-tag"),
+  exportDesc: $("export-desc"), exportGo: $("export-go"), exportQrPreview: $("export-qr-preview"),
+  importFile: $("import-file"), importDrop: $("import-drop"),
   importUri: $("import-uri"), importUriBtn: $("import-uri-btn"),
   // QR viewer
   qrBack: $("qr-back"), qrCanvas: $("qr-canvas"), qrCaption: $("qr-caption"), qrCounter: $("qr-counter"),
-  qrPrev: $("qr-prev"), qrNext: $("qr-next"), qrDownload: $("qr-download"),
+  qrPrev: $("qr-prev"), qrNext: $("qr-next"), qrDownload: $("qr-download"), qrDownloadText: $("qr-download-text"),
   // Toast
   toast: $("toast"), toastText: $("toast-text"),
   // Detail sheet
   detailSheet: $("detail-sheet"), dInitials: $("d-initials"), dIssuer: $("d-issuer"), dLabel: $("d-label"),
-  dCode: $("d-code"), dTimer: $("d-timer"), dBar: $("d-bar"), dTimerText: $("d-timer-text"),
+  dCode: $("d-code"), dTimer: $("d-timer"), dBar: $("d-bar"), dTimerText: $("d-timer-text"), dNext: $("d-next"),
   dActions: $("d-actions"), dCopy: $("d-copy"), dFill: $("d-fill"),
   dConfirm: $("d-confirm"), dConfirmText: $("d-confirm-text"), dConfirmNo: $("d-confirm-no"), dConfirmYes: $("d-confirm-yes"),
   dSite: $("d-site"), dQr: $("d-qr"), dEdit: $("d-edit"), dDelete: $("d-delete"),
   // Form sheet
-  formSheet: $("form-sheet"), formTitle: $("form-title"), qrUploadWrap: $("qr-upload-wrap"), fQr: $("f-qr"),
+  formSheet: $("form-sheet"), formTitle: $("form-title"), qrOptions: $("qr-options"), fQr: $("f-qr"),
+  fScan: $("f-scan"), fUpload: $("f-upload"), fQrHint: $("f-qr-hint"),
   fIssuer: $("f-issuer"), fLabel: $("f-label"), fSecret: $("f-secret"), fWebsite: $("f-website"),
   fAdvToggle: $("f-adv-toggle"), fAdv: $("f-adv"), fAdvSummary: $("f-adv-summary"),
   fAlgorithm: $("f-algorithm"), fDigits: $("f-digits"), fPeriod: $("f-period"),
@@ -81,11 +91,11 @@ let editingId = null;
 let qrList = [];
 let qrIndex = 0;
 let qrReturn = "backup";
-let backupReturn = "settings";
 let tickHandle = null;
 let ticking = false;
 const rows = new Map();     // account id -> row elements
 const codes = new Map();    // account id -> { counter, code, error }
+const nextCodes = new Map(); // account id -> the code after the current one
 
 // ---- Small helpers ----
 function displayTitle(acc) { return acc.issuer || acc.label || "Account"; }
@@ -267,6 +277,7 @@ async function enterApp(list) {
   showView("vault");
   renderList();
   startTicking();
+  if (!enterApp.routed) { enterApp.routed = true; routeTab(); }
 }
 
 async function lockVault() {
@@ -345,6 +356,7 @@ function renderList() {
   els.allList.textContent = "";
 
   const none = accounts.length === 0;
+  els.brandSub.textContent = none ? "Two-factor codes" : plural(accounts.length, "account", "accounts") + (currentHost ? " · " + currentHost : "");
   els.empty.classList.toggle("hidden", !none);
   els.vaultTimer.classList.toggle("hidden", none);
   els.listSection.classList.toggle("hidden", none);
@@ -399,24 +411,26 @@ function buildRow(acc, isMatch, draggable) {
     node.querySelector(".grip").classList.remove("hidden");
     bindDrag(node);
   }
-  rows.set(acc.id, { codeEl: node.querySelector(".code"), chip, acc });
+  rows.set(acc.id, { codeEl: node.querySelector(".code"), nextEl: node.querySelector(".next"), chip, acc });
   return node;
 }
 
-async function ensureCode(acc, now) {
-  const counter = Math.floor(now / 1000 / acc.period);
-  const cached = codes.get(acc.id);
+async function codeAt(acc, timestamp, cache) {
+  const counter = Math.floor(timestamp / 1000 / acc.period);
+  const cached = cache.get(acc.id);
   if (cached && cached.counter === counter && cached.secret === acc.secret) return cached;
   let entry;
   try {
-    const code = await TOTP.generate(acc.secret, { algorithm: acc.algorithm, digits: acc.digits, period: acc.period, timestamp: now });
+    const code = await TOTP.generate(acc.secret, { algorithm: acc.algorithm, digits: acc.digits, period: acc.period, timestamp });
     entry = { counter, code, error: false, secret: acc.secret };
   } catch (e) {
     entry = { counter, code: null, error: true, secret: acc.secret };
   }
-  codes.set(acc.id, entry);
+  cache.set(acc.id, entry);
   return entry;
 }
+function ensureCode(acc, now) { return codeAt(acc, now, codes); }
+function ensureNext(acc, now) { return codeAt(acc, now + acc.period * 1000, nextCodes); }
 
 function paintTimer(barEl, textEl, wrapEl, remaining, period) {
   barEl.style.width = ((remaining / period) * 100).toFixed(1) + "%";
@@ -437,10 +451,19 @@ async function tick() {
       const entry = await ensureCode(acc, now);
       row.codeEl.classList.toggle("invalid", entry.error);
       row.codeEl.textContent = entry.error ? "Invalid key" : (masked ? maskFor(acc.digits) : groupDigits(entry.code));
+      const rem = TOTP.secondsRemaining(acc.period, now);
       if (acc.period !== SHARED_PERIOD) {
-        const rem = TOTP.secondsRemaining(acc.period, now);
         row.chip.textContent = rem + " s";
         row.chip.classList.toggle("low", rem <= LOW_SECONDS);
+      }
+      const showNext = prefs.showNext && !entry.error && rem <= NEXT_WINDOW;
+      row.nextEl.classList.toggle("hidden", !showNext);
+      if (showNext) {
+        const next = await ensureNext(acc, now);
+        const nextText = masked ? maskFor(acc.digits) : groupDigits(next.code || "");
+        row.nextEl.textContent = nextText;
+        row.nextEl.setAttribute("aria-label", "Next code " + nextText);
+        row.nextEl.title = "Next code";
       }
     }
 
@@ -450,7 +473,11 @@ async function tick() {
         const entry = await ensureCode(acc, now);
         els.dCode.classList.toggle("invalid", entry.error);
         els.dCode.textContent = entry.error ? "This secret key is not valid." : groupDigits(entry.code);
-        paintTimer(els.dBar, els.dTimerText, els.dTimer, TOTP.secondsRemaining(acc.period, now), acc.period);
+        const rem = TOTP.secondsRemaining(acc.period, now);
+        paintTimer(els.dBar, els.dTimerText, els.dTimer, rem, acc.period);
+        const showNext = prefs.showNext && !entry.error && rem <= NEXT_WINDOW;
+        els.dNext.classList.toggle("hidden", !showNext);
+        if (showNext) els.dNext.textContent = "Next code " + groupDigits((await ensureNext(acc, now)).code || "");
       }
     }
   } finally {
@@ -539,10 +566,11 @@ async function fillCode(id) {
     const tabs = await api.tabs.query({ active: true, currentWindow: true });
     const tab = tabs[0];
     if (!tab || !/^https?:/.test(tab.url || "")) { showToast("Codes can only be filled on websites.", true); return; }
-    const response = await api.tabs.sendMessage(tab.id, { type: "KEYFORGE_FILL", code });
+    const response = await api.tabs.sendMessage(tab.id, { type: "KEYFORGE_FILL", code, submit: prefs.submit });
     if (response && response.ok) {
+      await bumpUse(acc);
+      if (!IS_TAB) { window.close(); return; }
       showToast("Code filled on " + (currentHost || "this page"));
-      bumpUse(acc);
     } else {
       showToast("No code field found on this page. Copy the code instead.", true);
     }
@@ -613,12 +641,16 @@ function openForm(id) {
     els.fAlgorithm.value = acc.algorithm;
     els.fDigits.value = String(acc.digits);
     els.fPeriod.value = String(acc.period);
-    els.qrUploadWrap.classList.add("hidden");
+    els.qrOptions.classList.add("hidden");
     els.formSecondary.textContent = "Cancel";
     updateAdvSummary();
   } else {
     els.formTitle.textContent = "Add account";
-    els.qrUploadWrap.classList.remove("hidden");
+    els.qrOptions.classList.remove("hidden");
+    els.fScan.classList.toggle("hidden", IS_TAB);
+    els.fQrHint.textContent = IS_TAB
+      ? "Upload an image of the QR code, or paste a screenshot (Ctrl+V)."
+      : "Scan the QR code on the page you're on, upload an image, or paste a screenshot (Ctrl+V).";
     els.formSecondary.textContent = "Save, add another";
   }
   openSheet(els.formSheet);
@@ -654,14 +686,50 @@ function onSecretInput() {
     catch (e) { showFormError(e.message); }
   }
 }
-async function onFormQr(file) {
-  try {
-    const text = await decodeQrFile(file);
-    fillFormFromUri(text);
-    showToast("QR code read");
-  } catch (e) {
-    showFormError("That image has no readable account QR code.");
+// A QR read for the add form: one account fills the form; a migration QR
+// with several accounts is imported straight away.
+async function useQrText(text) {
+  if (/^otpauth-migration:/i.test(text)) {
+    const res = Migration.parseLink(text);
+    if (res.accounts.length === 1) { fillFormFromAccount(res.accounts[0]); showToast("QR code read"); return; }
+    closeSheet(els.formSheet);
+    await applyImport(res.accounts, res.skipped);
+    return;
   }
+  fillFormFromUri(text);
+  showToast("QR code read");
+}
+function fillFormFromAccount(a) {
+  els.fIssuer.value = a.issuer || "";
+  els.fLabel.value = a.label || "";
+  els.fSecret.value = a.secret;
+  els.fAlgorithm.value = a.algorithm;
+  els.fDigits.value = String(a.digits);
+  els.fPeriod.value = String(a.period);
+  updateAdvSummary();
+  els.formError.classList.add("hidden");
+}
+async function onFormQr(file) {
+  try { await useQrText(await decodeQrFile(file)); }
+  catch (e) { showFormError("That image has no readable account QR code."); }
+}
+// Scan the QR code shown on the current page, from a screenshot of the tab.
+async function scanPage() {
+  try {
+    const dataUrl = await api.tabs.captureVisibleTab(null, { format: "png" });
+    const text = await decodeQrUrl(dataUrl);
+    await useQrText(text);
+  } catch (e) {
+    showFormError("No account QR code found on this page. Make sure the whole code is visible.");
+  }
+}
+async function onFormPaste(e) {
+  if (els.formSheet.classList.contains("hidden")) return;
+  const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+  const img = items.find((it) => it.type.startsWith("image/"));
+  if (!img) return;
+  e.preventDefault();
+  await onFormQr(img.getAsFile());
 }
 
 async function saveForm(addAnother) {
@@ -714,6 +782,14 @@ function paintSettings() {
   });
   els.toggleMatch.setAttribute("aria-pressed", prefs.matchSite ? "true" : "false");
   els.toggleHide.setAttribute("aria-pressed", prefs.hideOnOpen ? "true" : "false");
+  els.toggleNext.setAttribute("aria-pressed", prefs.showNext ? "true" : "false");
+  els.toggleSubmit.setAttribute("aria-pressed", prefs.submit ? "true" : "false");
+}
+async function togglePref(name) {
+  prefs[name] = !prefs[name];
+  await savePrefs();
+  paintSettings();
+  tick();
 }
 async function setAutoLock(min) {
   prefs.autoLock = min;
@@ -781,20 +857,35 @@ async function changePassword() {
 }
 
 // ---- Export and import view ----
-function openBackup(tab, returnTo) {
-  backupReturn = returnTo || "settings";
-  switchTab(tab || "export");
+async function openInTab(view, id) {
+  const url = api.runtime.getURL("popup.html?tab=1&view=" + view + (id ? "&id=" + encodeURIComponent(id) : ""));
+  try { await api.tabs.create({ url }); } catch (e) { showToast("Could not open a tab.", true); return; }
+  if (!IS_TAB) window.close();
+}
+async function closeThisTab() {
+  try { const t = await api.tabs.getCurrent(); if (t) { await api.tabs.remove(t.id); return; } } catch (e) { /* not a tab */ }
+  window.close();
+}
+function openBackup() {
+  if (!IS_TAB) { openInTab("backup"); return; }
   els.importUri.value = "";
+  els.exportQrPreview.classList.add("hidden");
+  paintExportFormat();
   showView("backup");
 }
-function switchTab(which) {
-  const exp = which === "export";
-  els.tabExport.classList.toggle("active", exp);
-  els.tabImport.classList.toggle("active", !exp);
-  els.tabExport.setAttribute("aria-selected", exp ? "true" : "false");
-  els.tabImport.setAttribute("aria-selected", exp ? "false" : "true");
-  els.paneExport.classList.toggle("hidden", !exp);
-  els.paneImport.classList.toggle("hidden", exp);
+
+const EXPORTS = {
+  enc: { tag: "Encrypted", cls: "pos", desc: "Your whole vault, locked with your master password. The safe way to keep or move it. Restores in KeyForge." },
+  json: { tag: "Plain text", cls: "soon", desc: "Every account with its secret and settings, readable by people and programs. Restores in KeyForge." },
+  html: { tag: "Plain text", cls: "soon", desc: "A printable page with a QR code, secret and settings for every account." },
+  txt: { tag: "Plain text", cls: "soon", desc: "One otpauth:// link per line, the standard many authenticator apps import." },
+  qr: { tag: "Plain text", cls: "soon", desc: "One QR code that carries all your accounts. Google Authenticator, Aegis, 2FAS and KeyForge scan it. Holds 10 accounts per code; more make a short series." }
+};
+function paintExportFormat() {
+  const f = EXPORTS[els.exportFormat.value];
+  els.exportTag.textContent = f.tag;
+  els.exportTag.className = "tag " + f.cls;
+  els.exportDesc.textContent = f.desc;
 }
 
 function downloadBlob(filename, blob) {
@@ -805,35 +896,116 @@ function downloadBlob(filename, blob) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 function downloadText(filename, text, mime) { downloadBlob(filename, new Blob([text], { type: mime })); }
 function safeName(a) { return (displayTitle(a)).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "account"; }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 function needAccounts() {
   if (accounts.length) return true;
   showToast("There are no accounts to export yet.", true);
   return false;
 }
+function plainAccount(a) {
+  return { issuer: a.issuer, label: a.label, secret: a.secret, algorithm: a.algorithm, digits: a.digits, period: a.period, website: a.website, uri: TOTP.buildOtpAuthUri(a) };
+}
 
-async function exportEncrypted() {
+async function runExport() {
   if (!needAccounts()) return;
+  const list = sortedAccounts(accounts);
+  const fmt = els.exportFormat.value;
   try {
-    await saveAccounts();
-    const vault = await Store.getVault();
-    downloadText("keyforge-encrypted-backup-" + stamp() + ".json", JSON.stringify(vault, null, 2), "application/json");
-    showToast("Encrypted backup saved. Restore it with your master password.");
+    if (fmt === "enc") {
+      await saveAccounts();
+      const vault = await Store.getVault();
+      downloadText("keyforge-encrypted-" + stamp() + ".json", JSON.stringify(vault, null, 2), "application/json");
+      showToast("Encrypted backup saved. It opens with your master password.");
+    } else if (fmt === "json") {
+      const payload = { app: "KeyForge 2FA", format: 2, exportedAt: new Date().toISOString(), accounts: list.map(plainAccount) };
+      downloadText("keyforge-" + stamp() + ".json", JSON.stringify(payload, null, 2), "application/json");
+      showToast("JSON saved. It holds your secrets in plain text.");
+    } else if (fmt === "html") {
+      downloadText("keyforge-" + stamp() + ".html", buildHtml(list), "text/html");
+      showToast("HTML sheet saved. Print it, then delete the file.");
+    } else if (fmt === "txt") {
+      downloadText("keyforge-" + stamp() + ".txt", list.map((a) => TOTP.buildOtpAuthUri(a)).join("\n") + "\n", "text/plain");
+      showToast("TXT saved. It holds your secrets in plain text.");
+    } else if (fmt === "qr") {
+      await exportMigrationQr(list);
+    }
   } catch (e) {
     showToast("Export failed: " + e.message, true);
   }
 }
 
-// Plain backup: one standard otpauth:// link per line, nothing else, so other
-// authenticator apps can read it.
-function exportPlain() {
-  if (!needAccounts()) return;
-  const text = sortedAccounts(accounts).map((a) => TOTP.buildOtpAuthUri(a)).join("\n") + "\n";
-  downloadText("keyforge-plain-backup-" + stamp() + ".txt", text, "text/plain");
-  showToast("Plain backup saved. Keep it private and delete it when done.");
+function buildHtml(list) {
+  const cards = list.map((a) => {
+    const uri = TOTP.buildOtpAuthUri(a);
+    return '<article><img src="' + qrDataUrl(uri, 4) + '" width="164" height="164" alt="QR code for ' + esc(displayTitle(a)) + '">' +
+      "<div><h2>" + esc(displayTitle(a)) + "</h2><p>" + esc(a.issuer ? a.label : "") + "</p>" +
+      "<code>" + esc(a.secret.replace(/(.{4})/g, "$1 ").trim()) + "</code>" +
+      "<small>" + esc(a.algorithm) + " · " + a.digits + " digits · " + a.period + " s" + (a.website ? " · " + esc(a.website) : "") + "</small>" +
+      '<small class="u">' + esc(uri) + "</small></div></article>";
+  }).join("");
+  return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>KeyForge 2FA backup</title><style>' +
+    "body{margin:0;padding:40px;font-family:Inter,-apple-system,system-ui,sans-serif;color:#050A1A;background:#fff}" +
+    "h1{font-size:26px;font-weight:600;margin:0 0 4px}p.meta{color:#56637D;margin:0 0 16px}" +
+    ".warn{background:#FFEBD8;color:#8A3D00;padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:20px}" +
+    "article{display:flex;gap:20px;align-items:center;background:#F0F3F8;border-radius:14px;padding:16px;margin:0 0 12px;break-inside:avoid}" +
+    "article img{background:#fff;border-radius:10px;padding:6px;flex:none}article div{min-width:0}" +
+    "h2{font-size:18px;font-weight:500;margin:0}article p{margin:2px 0 8px;color:#56637D}" +
+    "code{display:block;font-size:15px;word-break:break-all;margin-bottom:6px}small{display:block;color:#56637D;font-size:12px}" +
+    "small.u{word-break:break-all;margin-top:4px}@media print{body{padding:0}}</style></head><body>" +
+    "<h1>KeyForge 2FA backup</h1><p class=\"meta\">" + plural(list.length, "account", "accounts") + " · made " + esc(new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</p>" +
+    '<p class="warn">Anyone who reads or scans this page can sign in as you. Print it, store it somewhere safe, and delete the file.</p>' +
+    cards + "</body></html>";
+}
+
+// One QR for all accounts, in the otpauth-migration format. Ten accounts fit
+// in one code; more make a numbered series on the same image.
+async function exportMigrationQr(list) {
+  const batches = Migration.buildLinks(list);
+  const left = list.filter((a) => !Migration.canCarry(a));
+  if (!batches.length) { showToast("None of your accounts use the 30-second period this format needs.", true); return; }
+  try { await document.fonts.load("600 40px Inter"); } catch (e) { /* system font */ }
+
+  const QR = 900, PAD = 70, GAP = 50, HEAD = 230, CAP = 90;
+  const W = QR + PAD * 2;
+  const H = HEAD + batches.length * (QR + CAP + GAP) + PAD;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#050A1A"; ctx.font = "600 46px Inter, sans-serif";
+  ctx.fillText("KeyForge 2FA · all accounts", PAD, PAD + 40);
+  ctx.fillStyle = "#56637D"; ctx.font = "400 28px Inter, sans-serif";
+  ctx.fillText(plural(list.length - left.length, "account", "accounts") + " in " + plural(batches.length, "code", "codes") + ". Scan in order.", PAD, PAD + 88);
+  ctx.fillStyle = "#8A3D00"; ctx.font = "500 26px Inter, sans-serif";
+  ctx.fillText("Anyone who scans these can sign in as you.", PAD, PAD + 132);
+
+  els.exportQrPreview.textContent = "";
+  batches.forEach((b, i) => {
+    const y = HEAD + i * (QR + CAP + GAP);
+    drawQrAt(ctx, b.link, PAD, y, QR);
+    ctx.fillStyle = "#050A1A"; ctx.font = "500 30px Inter, sans-serif";
+    ctx.fillText("Code " + (i + 1) + " of " + batches.length + " · " + plural(b.accounts.length, "account", "accounts"), PAD, y + QR + 50);
+    const pv = document.createElement("canvas");
+    drawQr(pv, b.link, 4);
+    pv.setAttribute("aria-label", "Migration QR code " + (i + 1) + " of " + batches.length);
+    const cap = document.createElement("p");
+    cap.textContent = "Code " + (i + 1) + " of " + batches.length + " · " + plural(b.accounts.length, "account", "accounts");
+    els.exportQrPreview.append(pv, cap);
+  });
+  if (left.length) {
+    const p = document.createElement("p");
+    p.textContent = "Not included (period is not 30 seconds): " + left.map(displayTitle).join(", ") + ". Export these as TXT or HTML.";
+    els.exportQrPreview.append(p);
+  }
+  els.exportQrPreview.classList.remove("hidden");
+  c.toBlob((blob) => downloadBlob("keyforge-all-accounts-qr-" + stamp() + ".png", blob), "image/png");
+  showToast("QR saved. You can also scan it from this screen.");
 }
 
 // ---- QR helpers ----
@@ -868,6 +1040,12 @@ function drawQr(canvas, text, scale) {
   drawQrAt(canvas.getContext("2d"), text, 0, 0, px);
 }
 
+function qrDataUrl(text, scale) {
+  const c = document.createElement("canvas");
+  drawQr(c, text, scale);
+  return c.toDataURL("image/png");
+}
+
 function openQrViewer(startId, returnTo) {
   if (!needAccounts()) return;
   qrList = sortedAccounts(accounts);
@@ -885,6 +1063,7 @@ function renderQr() {
   const single = qrList.length < 2;
   els.qrPrev.disabled = single;
   els.qrNext.disabled = single;
+  els.qrDownloadText.textContent = IS_TAB ? "Download PNG" : "Open in a tab to download";
 }
 function qrStep(d) {
   qrIndex = (qrIndex + d + qrList.length) % qrList.length;
@@ -892,71 +1071,10 @@ function qrStep(d) {
 }
 function qrDownload() {
   const a = qrList[qrIndex];
+  if (!IS_TAB) { openInTab("qr", a.id); return; }
   const c = document.createElement("canvas");
   drawQr(c, TOTP.buildOtpAuthUri(a), 16);
   c.toBlob((blob) => downloadBlob("keyforge-qr-" + safeName(a) + ".png", blob), "image/png");
-}
-
-// Printable QR sheet: one PNG at A4 width and 300 dpi (2480 px), three
-// columns, as many rows as needed.
-function fitText(ctx, text, max) {
-  if (ctx.measureText(text).width <= max) return text;
-  let t = text;
-  while (t.length > 1 && ctx.measureText(t + "…").width > max) t = t.slice(0, -1);
-  return t + "…";
-}
-async function exportSheet() {
-  if (!needAccounts()) return;
-  try { await document.fonts.load("700 56px Inter"); } catch (e) { /* fall back to system font */ }
-  const list = sortedAccounts(accounts);
-  const W = 2480, M = 140, COLS = 3, GAP = 60;
-  const cellW = Math.floor((W - M * 2 - GAP * (COLS - 1)) / COLS);
-  const qrSize = cellW - 60;
-  const cellH = qrSize + 190;
-  const head = 440;
-  const rowsN = Math.ceil(list.length / COLS);
-  const H = Math.max(3508, head + rowsN * (cellH + GAP) + 200);
-
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.fillStyle = "#0F172A";
-  ctx.font = "800 72px Inter, sans-serif";
-  ctx.fillText("KeyForge 2FA · QR sheet", M, M + 60);
-  ctx.fillStyle = "#5B6476";
-  ctx.font = "500 38px Inter, sans-serif";
-  ctx.fillText(plural(list.length, "account", "accounts") + " · made " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), M, M + 130);
-  ctx.fillStyle = "#FFEBD8";
-  ctx.fillRect(M, M + 170, W - M * 2, 70);
-  ctx.fillStyle = "#8A3D00";
-  ctx.font = "600 34px Inter, sans-serif";
-  ctx.fillText("Anyone who scans these codes can sign in as you. Store this sheet somewhere safe.", M + 28, M + 216);
-
-  list.forEach((a, i) => {
-    const col = i % COLS;
-    const row = Math.floor(i / COLS);
-    const x = M + col * (cellW + GAP);
-    const y = head + row * (cellH + GAP);
-    ctx.strokeStyle = "#E8EDF4";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(x, y, cellW, cellH);
-    drawQrAt(ctx, TOTP.buildOtpAuthUri(a), x + 30, y + 30, qrSize);
-    ctx.fillStyle = "#0F172A";
-    ctx.font = "700 44px Inter, sans-serif";
-    ctx.fillText(fitText(ctx, displayTitle(a), cellW - 60), x + 30, y + qrSize + 90);
-    ctx.fillStyle = "#5B6476";
-    ctx.font = "500 32px Inter, sans-serif";
-    ctx.fillText(fitText(ctx, a.issuer ? (a.label || "") : "", cellW - 60), x + 30, y + qrSize + 140);
-  });
-
-  c.toBlob((blob) => {
-    downloadBlob("keyforge-qr-sheet-" + stamp() + ".png", blob);
-    showToast("QR sheet saved. Print it, then delete the file.");
-  }, "image/png");
 }
 
 // ---- Imports ----
@@ -968,18 +1086,22 @@ function readText(file) {
     reader.readAsText(file);
   });
 }
+// Find every otpauth:// and otpauth-migration:// link in a piece of text.
 function extractUris(text) {
-  const found = String(text).match(/otpauth:\/\/[^\s"'<>\\]+/gi) || [];
+  const src = String(text).replace(/&amp;/g, "&");
   const out = [];
   let errors = 0;
-  for (const raw of found) {
-    try { out.push(TOTP.parseOtpAuthUri(raw.replace(/&amp;/g, "&"))); } catch (e) { errors++; }
+  for (const raw of src.match(/otpauth-migration:\/\/[^\s"'<>\\]+/gi) || []) {
+    try { const r = Migration.parseLink(raw); out.push(...r.accounts); errors += r.skipped; } catch (e) { errors++; }
+  }
+  for (const raw of src.match(/otpauth:\/\/[^\s"'<>\\]+/gi) || []) {
+    try { out.push(TOTP.parseOtpAuthUri(raw)); } catch (e) { errors++; }
   }
   return { accounts: out, errors };
 }
 async function applyImport(incoming, errors) {
   if (!incoming.length) {
-    showToast("No accounts found in that file.", true);
+    showToast("No accounts found there.", true);
     return;
   }
   const merged = Store.mergeLists(accounts, incoming);
@@ -993,36 +1115,59 @@ async function applyImport(incoming, errors) {
   showToast(parts.join(", ") + ".");
 }
 
-// One reader for every file: encrypted KeyForge backups, KeyForge 1.1 JSON,
-// and any text or HTML that holds otpauth:// links.
-async function importFile(file) {
-  try {
-    const text = await readText(file);
-    let obj = null;
-    try { obj = JSON.parse(text); } catch (e) { /* not JSON */ }
-    if (obj && obj.salt && obj.iv && obj.ciphertext) {
-      const pw = await promptPassword();
-      if (pw === null) return;
-      const list = await Store.decryptBackup(obj, pw);
-      await applyImport(list, 0);
-      return;
-    }
-    if (obj && (Array.isArray(obj) || Array.isArray(obj.accounts))) {
-      const list = (Array.isArray(obj) ? obj : obj.accounts).filter((a) => a && a.secret);
-      await applyImport(list, 0);
-      return;
-    }
-    const res = extractUris(text);
-    await applyImport(res.accounts, res.errors);
-  } catch (e) {
-    showToast(e.message === "Incorrect backup password." ? "That backup password is not right." : "Import failed: " + e.message, true);
+// Read one file's text and return the accounts in it, whatever the format:
+// encrypted KeyForge backup, KeyForge JSON (1.1 or 1.2), Aegis plain JSON,
+// or any text or HTML holding otpauth:// or otpauth-migration:// links.
+async function accountsFromText(text) {
+  let obj = null;
+  try { obj = JSON.parse(text); } catch (e) { /* not JSON */ }
+  if (obj && obj.salt && obj.iv && obj.ciphertext) {
+    const pw = await promptPassword();
+    if (pw === null) return { accounts: [], errors: 0, cancelled: true };
+    return { accounts: await Store.decryptBackup(obj, pw), errors: 0 };
   }
+  if (obj && (Array.isArray(obj) || Array.isArray(obj.accounts))) {
+    return { accounts: (Array.isArray(obj) ? obj : obj.accounts).filter((a) => a && a.secret), errors: 0 };
+  }
+  if (obj && obj.db && Array.isArray(obj.db.entries)) {
+    const list = obj.db.entries.filter((e) => e.type === "totp" && e.info && e.info.secret).map((e) => ({
+      issuer: e.issuer || "", label: e.name || "", secret: e.info.secret,
+      algorithm: (e.info.algo || "SHA1").toUpperCase(), digits: e.info.digits || 6, period: e.info.period || 30
+    }));
+    return { accounts: list, errors: obj.db.entries.length - list.length };
+  }
+  return extractUris(text);
 }
 
-function decodeQrFile(file) {
+async function importFiles(files) {
+  const found = [];
+  let errors = 0;
+  for (const file of Array.from(files)) {
+    try {
+      if (file.type.startsWith("image/")) {
+        const res = extractUris((await decodeAllQrFile(file)).join("\n"));
+        found.push(...res.accounts);
+        errors += res.errors || (res.accounts.length ? 0 : 1);
+      } else {
+        const res = await accountsFromText(await readText(file));
+        if (res.cancelled) continue;
+        found.push(...res.accounts);
+        errors += res.errors;
+      }
+    } catch (e) {
+      if (e.message === "Incorrect backup password.") { showToast("That backup password is not right.", true); return; }
+      errors++;
+    }
+  }
+  if (!found.length) { showToast(errors ? "Nothing in that file could be read." : "No accounts found there.", true); return; }
+  await applyImport(found, errors);
+}
+
+// Read every QR code in an image. jsQR finds one code at a time, so each one
+// found is painted over and the image is read again, until none is left.
+function decodeAllQrUrl(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    const url = URL.createObjectURL(file);
     img.onload = () => {
       try {
         const c = document.createElement("canvas");
@@ -1030,28 +1175,32 @@ function decodeQrFile(file) {
         c.height = img.naturalHeight;
         const ctx = c.getContext("2d");
         ctx.drawImage(img, 0, 0);
-        const data = ctx.getImageData(0, 0, c.width, c.height);
-        const res = jsQR(data.data, data.width, data.height);
-        URL.revokeObjectURL(url);
-        if (res && res.data) resolve(res.data); else reject(new Error("No QR code found."));
-      } catch (e) {
-        URL.revokeObjectURL(url);
-        reject(e);
-      }
+        const found = [];
+        for (let i = 0; i < 24; i++) {
+          const data = ctx.getImageData(0, 0, c.width, c.height);
+          const res = jsQR(data.data, data.width, data.height);
+          if (!res || !res.data) break;
+          found.push(res.data);
+          const l = res.location;
+          const xs = [l.topLeftCorner.x, l.topRightCorner.x, l.bottomLeftCorner.x, l.bottomRightCorner.x];
+          const ys = [l.topLeftCorner.y, l.topRightCorner.y, l.bottomLeftCorner.y, l.bottomRightCorner.y];
+          const pad = (Math.max(...xs) - Math.min(...xs)) * 0.12;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + pad * 2, Math.max(...ys) - Math.min(...ys) + pad * 2);
+        }
+        if (found.length) resolve(found); else reject(new Error("No QR code found."));
+      } catch (e) { reject(e); }
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Not an image.")); };
+    img.onerror = () => reject(new Error("Not an image."));
     img.src = url;
   });
 }
-async function importQrImages(files) {
-  const found = [];
-  let errors = 0;
-  for (const file of Array.from(files)) {
-    try { found.push(TOTP.parseOtpAuthUri(await decodeQrFile(file))); } catch (e) { errors++; }
-  }
-  if (!found.length) { showToast("No account QR codes found in those images.", true); return; }
-  await applyImport(found, errors);
+async function decodeQrUrl(url) { return (await decodeAllQrUrl(url))[0]; }
+async function decodeAllQrFile(file) {
+  const url = URL.createObjectURL(file);
+  try { return await decodeAllQrUrl(url); } finally { URL.revokeObjectURL(url); }
 }
+async function decodeQrFile(file) { return (await decodeAllQrFile(file))[0]; }
 async function importPasted() {
   const res = extractUris(els.importUri.value);
   if (!res.accounts.length) { showToast("Paste at least one otpauth:// link.", true); return; }
@@ -1079,9 +1228,9 @@ function finishPrompt(value) {
 // ---- Wiring ----
 function bindFile(input, handler) {
   input.addEventListener("change", (e) => {
-    const files = e.target.files;
-    if (files && files.length) handler(input.multiple ? files : files[0]);
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
+    if (files.length) handler(input.multiple ? files : files[0]);
   });
 }
 
@@ -1096,7 +1245,7 @@ function bindEvents() {
   els.btnSettings.addEventListener("click", openSettings);
   els.btnLock.addEventListener("click", lockVault);
   els.emptyAdd.addEventListener("click", () => openForm(null));
-  els.emptyImport.addEventListener("click", () => openBackup("import", "vault"));
+  els.emptyImport.addEventListener("click", openBackup);
   els.search.addEventListener("input", (e) => { filter = e.target.value.trim().toLowerCase(); renderList(); });
   els.sort.addEventListener("change", async (e) => { prefs.sort = e.target.value; await savePrefs(); renderList(); });
 
@@ -1123,6 +1272,9 @@ function bindEvents() {
   els.fAdvToggle.addEventListener("click", () => setAdvanced(els.fAdv.classList.contains("hidden")));
   [els.fAlgorithm, els.fDigits, els.fPeriod].forEach((el) => el.addEventListener("input", updateAdvSummary));
   bindFile(els.fQr, onFormQr);
+  els.fUpload.addEventListener("click", () => { if (IS_TAB) els.fQr.click(); else openInTab("add"); });
+  els.fScan.addEventListener("click", scanPage);
+  document.addEventListener("paste", onFormPaste);
   els.formSheet.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); saveForm(false); }
   });
@@ -1132,22 +1284,25 @@ function bindEvents() {
   els.lockOpts.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => setAutoLock(Number(chip.dataset.min))));
   els.toggleMatch.addEventListener("click", toggleMatchSite);
   els.toggleHide.addEventListener("click", toggleHideOnOpen);
+  els.toggleNext.addEventListener("click", () => togglePref("showNext"));
+  els.toggleSubmit.addEventListener("click", () => togglePref("submit"));
   els.openChangePw.addEventListener("click", openChangePassword);
-  els.openBackup.addEventListener("click", () => openBackup("export", "settings"));
+  els.openBackup.addEventListener("click", openBackup);
   els.cpSubmit.addEventListener("click", changePassword);
   els.pwSheet.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); changePassword(); } });
 
   // Export and import
-  els.backupBack.addEventListener("click", () => { if (backupReturn === "vault") { showView("vault"); renderList(); } else openSettings(); });
-  els.tabExport.addEventListener("click", () => switchTab("export"));
-  els.tabImport.addEventListener("click", () => switchTab("import"));
-  els.exportEnc.addEventListener("click", exportEncrypted);
-  els.exportPlain.addEventListener("click", exportPlain);
-  els.exportQr.addEventListener("click", () => openQrViewer(null, "backup"));
-  els.exportSheet.addEventListener("click", exportSheet);
-  bindFile(els.importEnc, importFile);
-  bindFile(els.importPlain, importFile);
-  bindFile(els.importQr, importQrImages);
+  els.backupBack.addEventListener("click", () => { if (IS_TAB && START_VIEW === "backup") closeThisTab(); else openSettings(); });
+  els.exportFormat.addEventListener("change", paintExportFormat);
+  els.exportGo.addEventListener("click", runExport);
+  bindFile(els.importFile, importFiles);
+  els.importDrop.addEventListener("dragover", (e) => { e.preventDefault(); els.importDrop.classList.add("over"); });
+  els.importDrop.addEventListener("dragleave", () => els.importDrop.classList.remove("over"));
+  els.importDrop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    els.importDrop.classList.remove("over");
+    if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files);
+  });
   els.importUriBtn.addEventListener("click", importPasted);
 
   // QR viewer
@@ -1172,7 +1327,24 @@ function bindEvents() {
 }
 
 // ---- Boot ----
+// In a tab, go straight to the screen the popup asked for.
+function routeTab() {
+  if (!IS_TAB) return;
+  if (START_VIEW === "backup") {
+    els.backupBack.setAttribute("aria-label", "Close tab");
+    openBackup();
+  } else if (START_VIEW === "add") {
+    openForm(null);
+  } else if (START_VIEW === "qr" && accounts.some((a) => a.id === START_ID)) {
+    openQrViewer(START_ID, "vault");
+  }
+}
+
 async function init() {
+  if (IS_TAB) {
+    document.body.classList.add("tab");
+    document.title = "KeyForge 2FA";
+  }
   bindEvents();
   fillAbout();
   await loadPrefs();

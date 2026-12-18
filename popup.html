@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <!-- Icon set: line icons, 24 px grid, drawn with currentColor -->
+  <!-- Icon set: line icons on a 24 px grid, drawn with currentColor -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M14 9l2 2"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -23,7 +23,6 @@
     <symbol id="i-password" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
-    <symbol id="i-up" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
     <symbol id="i-backup" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.9-9.9A6 6 0 0 1 17.7 8 4.5 4.5 0 0 1 17 18M12 12v8M9 15l3-3 3 3"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
@@ -31,10 +30,14 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v.01M14 20h.01M17 17h3v3"/></symbol>
     <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
     <symbol id="i-delete" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-fill" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h2"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   </svg>
 
   <div class="app">
@@ -67,12 +70,13 @@
       <header class="topbar">
         <div class="brand">
           <span class="brand-tile"><svg class="ic"><use href="#i-key"/></svg></span>
-          <span class="brand-name">KeyForge</span>
+          <span class="brand-text">
+            <span class="brand-name">KeyForge</span>
+            <span id="brand-sub" class="brand-sub">Two-factor codes</span>
+          </span>
         </div>
         <div class="topbar-actions">
-          <button id="btn-hide" class="icon-btn" aria-label="Hide codes" aria-pressed="false">
-            <svg class="ic"><use href="#i-eye"/></svg>
-          </button>
+          <button id="btn-hide" class="icon-btn" aria-label="Hide codes" aria-pressed="false"><svg class="ic"><use href="#i-eye"/></svg></button>
           <button id="btn-add" class="icon-btn" aria-label="Add account"><svg class="ic"><use href="#i-add"/></svg></button>
           <button id="btn-settings" class="icon-btn" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg></button>
           <button id="btn-lock" class="icon-btn" aria-label="Lock vault"><svg class="ic"><use href="#i-lock"/></svg></button>
@@ -85,18 +89,20 @@
       </div>
 
       <main id="vault-main" class="scroll vault-main">
-        <section id="site-section" class="group hidden" aria-labelledby="site-title">
-          <div class="group-head">
-            <h2 id="site-title" class="label">On this site</h2>
+        <section id="site-section" class="card hidden" aria-labelledby="site-title">
+          <div class="ttl">
+            <svg class="ic sm"><use href="#i-globe"/></svg>
+            <h2 id="site-title">On this site</h2>
             <span id="site-pill" class="pill info"></span>
           </div>
-          <div id="site-list" class="card list"></div>
+          <div id="site-list" class="list"></div>
         </section>
 
-        <section id="list-section" class="group" aria-labelledby="list-title">
-          <div class="group-head spread">
-            <h2 id="list-title" class="label">All accounts</h2>
-            <span class="select-wrap">
+        <section id="list-section" class="card" aria-labelledby="list-title">
+          <div class="ttl">
+            <svg class="ic sm"><use href="#i-list"/></svg>
+            <h2 id="list-title">All accounts</h2>
+            <span class="select-wrap push">
               <select id="sort" class="chip-select" aria-label="Sort accounts">
                 <option value="az">A to Z</option>
                 <option value="za">Z to A</option>
@@ -105,11 +111,11 @@
                 <option value="used">Most used first</option>
                 <option value="custom">Custom order</option>
               </select>
-              <svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg>
+              <svg class="ic xs" aria-hidden="true"><use href="#i-down"/></svg>
             </span>
           </div>
           <p id="custom-hint" class="fine left hidden">Drag the handle to reorder.</p>
-          <div id="all-list" class="card list"></div>
+          <div id="all-list" class="list"></div>
           <p id="no-results" class="empty-line hidden">No accounts match this search.</p>
         </section>
 
@@ -136,68 +142,76 @@
     <!-- ============ Settings ============ -->
     <section id="settings-view" class="view hidden" aria-labelledby="settings-title">
       <header class="pagebar">
-        <button id="settings-back" class="back-btn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+        <button id="settings-back" class="icon-btn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
         <h1 id="settings-title">Settings</h1>
       </header>
       <main class="scroll page">
-        <section class="group">
-          <h2 class="label">Security</h2>
-          <div class="card">
-            <div class="block">
-              <div class="row-line">
-                <span class="tile"><svg class="ic sm"><use href="#i-timer"/></svg></span>
-                <span class="row-text">
-                  <span class="row-title">Auto-lock</span>
-                  <span class="row-sub">Lock the vault after this much idle time</span>
-                </span>
-              </div>
-              <div id="lock-opts" class="chips" role="group" aria-label="Auto-lock time">
-                <button class="chip" data-min="5">5 min</button>
-                <button class="chip" data-min="15">15 min</button>
-                <button class="chip" data-min="30">30 min</button>
-                <button class="chip" data-min="60">1 hour</button>
-                <button class="chip" data-min="0">Off</button>
-              </div>
+        <section class="card">
+          <div class="ttl"><svg class="ic sm"><use href="#i-lock"/></svg><h2>Security</h2></div>
+          <div class="setting-block">
+            <div class="row-text">
+              <span class="row-title">Auto-lock</span>
+              <span class="row-sub">Lock the vault after this much idle time</span>
             </div>
-            <button id="open-change-pw" class="row link">
-              <span class="tile"><svg class="ic sm"><use href="#i-password"/></svg></span>
-              <span class="row-title grow">Change master password</span>
-              <svg class="ic sm mute"><use href="#i-chevron"/></svg>
-            </button>
+            <div id="lock-opts" class="chips" role="group" aria-label="Auto-lock time">
+              <button class="chip" data-min="5">5 min</button>
+              <button class="chip" data-min="15">15 min</button>
+              <button class="chip" data-min="30">30 min</button>
+              <button class="chip" data-min="60">1 hour</button>
+              <button class="chip" data-min="0">Off</button>
+            </div>
+          </div>
+          <button id="open-change-pw" class="row link">
+            <span class="row-title grow">Change master password</span>
+            <svg class="ic sm mute"><use href="#i-chevron"/></svg>
+          </button>
+        </section>
+
+        <section class="card">
+          <div class="ttl"><svg class="ic sm"><use href="#i-timer"/></svg><h2>Codes</h2></div>
+          <div class="row">
+            <span class="row-text grow">
+              <span class="row-title">Match the current website</span>
+              <span class="row-sub">Show that site's code first</span>
+            </span>
+            <button id="toggle-match" class="switch" aria-pressed="true" aria-label="Match the current website"><span class="track"><span class="knob"></span></span></button>
+          </div>
+          <div class="row">
+            <span class="row-text grow">
+              <span class="row-title">Show the next code</span>
+              <span class="row-sub">In the last 15 seconds of each code</span>
+            </span>
+            <button id="toggle-next" class="switch" aria-pressed="false" aria-label="Show the next code"><span class="track"><span class="knob"></span></span></button>
+          </div>
+          <div class="row">
+            <span class="row-text grow">
+              <span class="row-title">Hide codes on open</span>
+              <span class="row-sub">Tap an account to see its code</span>
+            </span>
+            <button id="toggle-hide" class="switch" aria-pressed="false" aria-label="Hide codes on open"><span class="track"><span class="knob"></span></span></button>
           </div>
         </section>
 
-        <section class="group">
-          <h2 class="label">Codes</h2>
-          <div class="card">
-            <div class="row">
-              <span class="tile"><svg class="ic sm"><use href="#i-globe"/></svg></span>
-              <span class="row-text grow">
-                <span class="row-title">Match the current website</span>
-                <span class="row-sub">Show that site's code first</span>
-              </span>
-              <button id="toggle-match" class="switch" aria-pressed="true" aria-label="Match the current website"><span class="track"><span class="knob"></span></span></button>
-            </div>
-            <div class="row">
-              <span class="tile"><svg class="ic sm"><use href="#i-eye-off"/></svg></span>
-              <span class="row-text grow">
-                <span class="row-title">Hide codes on open</span>
-                <span class="row-sub">Tap an account to see its code</span>
-              </span>
-              <button id="toggle-hide" class="switch" aria-pressed="false" aria-label="Hide codes on open"><span class="track"><span class="knob"></span></span></button>
-            </div>
+        <section class="card">
+          <div class="ttl"><svg class="ic sm"><use href="#i-fill"/></svg><h2>Fill</h2></div>
+          <div class="row">
+            <span class="row-text grow">
+              <span class="row-title">Press Enter after filling</span>
+              <span class="row-sub">Submits the code for you, then KeyForge closes</span>
+            </span>
+            <button id="toggle-submit" class="switch" aria-pressed="true" aria-label="Press Enter after filling"><span class="track"><span class="knob"></span></span></button>
           </div>
         </section>
 
-        <section class="group">
-          <h2 class="label">Backup</h2>
-          <div class="card">
-            <button id="open-backup" class="row link">
-              <span class="tile"><svg class="ic sm"><use href="#i-backup"/></svg></span>
-              <span class="row-title grow">Export and import</span>
-              <svg class="ic sm mute"><use href="#i-chevron"/></svg>
-            </button>
-          </div>
+        <section class="card">
+          <div class="ttl"><svg class="ic sm"><use href="#i-backup"/></svg><h2>Backup</h2></div>
+          <button id="open-backup" class="row link">
+            <span class="row-text grow">
+              <span class="row-title">Export and import</span>
+              <span class="row-sub">Opens in a tab, so file dialogs work</span>
+            </span>
+            <svg class="ic sm mute"><use href="#i-open"/></svg>
+          </button>
         </section>
 
         <section class="about">
@@ -207,102 +221,67 @@
       </main>
     </section>
 
-    <!-- ============ Export and import ============ -->
+    <!-- ============ Export and import (opens in a tab) ============ -->
     <section id="backup-view" class="view hidden" aria-labelledby="backup-title">
       <header class="pagebar">
-        <button id="backup-back" class="back-btn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+        <button id="backup-back" class="icon-btn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
         <h1 id="backup-title">Export and import</h1>
       </header>
       <main class="scroll page">
-        <div class="segmented" role="tablist">
-          <button id="tab-export" class="seg active" role="tab" aria-selected="true" aria-controls="pane-export">Export</button>
-          <button id="tab-import" class="seg" role="tab" aria-selected="false" aria-controls="pane-import">Import</button>
-        </div>
-
-        <div id="pane-export" role="tabpanel" class="pane">
-          <p class="note soon">Only the encrypted backup keeps your secrets safe. Every other option shows them in plain text.</p>
-          <div class="card">
-            <div class="row fmt">
-              <span class="row-text grow">
-                <span class="row-title">Encrypted backup <span class="tag pos">Encrypted</span></span>
-                <span class="row-sub">Password-protected copy of your vault. The safe way to store or move it.</span>
-              </span>
-              <button id="export-enc" class="btn secondary sm">Export</button>
-            </div>
-            <div class="row fmt">
-              <span class="row-text grow">
-                <span class="row-title">Plain backup <span class="tag soon">Plain text</span></span>
-                <span class="row-sub">A .txt file of otpauth:// links, the standard format most authenticator apps read.</span>
-              </span>
-              <button id="export-plain" class="btn secondary sm">Export</button>
-            </div>
-            <div class="row fmt">
-              <span class="row-text grow">
-                <span class="row-title">QR codes <span class="tag soon">Plain text</span></span>
-                <span class="row-sub">One QR code per account. Any app can scan these, Google Authenticator included.</span>
-              </span>
-              <button id="export-qr" class="btn secondary sm">Open</button>
-            </div>
-            <div class="row fmt">
-              <span class="row-text grow">
-                <span class="row-title">Printable QR sheet <span class="tag soon">Plain text</span></span>
-                <span class="row-sub">One high-res PNG with every account's QR code, sharp enough to print.</span>
-              </span>
-              <button id="export-sheet" class="btn secondary sm">Export</button>
-            </div>
+        <section class="card" aria-labelledby="export-title">
+          <div class="ttl"><svg class="ic sm"><use href="#i-download"/></svg><h2 id="export-title">Export</h2></div>
+          <div class="field">
+            <label for="export-format" class="label">Format</label>
+            <span class="select-wrap block">
+              <select id="export-format" class="input">
+                <option value="enc">Encrypted JSON</option>
+                <option value="json">JSON</option>
+                <option value="html">HTML</option>
+                <option value="txt">TXT</option>
+                <option value="qr">Single QR (all accounts)</option>
+              </select>
+              <svg class="ic xs" aria-hidden="true"><use href="#i-down"/></svg>
+            </span>
           </div>
-        </div>
+          <p class="fmt-line"><span id="export-tag" class="tag pos">Encrypted</span><span id="export-desc" class="row-sub"></span></p>
+          <button id="export-go" class="btn primary block"><svg class="ic sm"><use href="#i-download"/></svg>Export</button>
+          <div id="export-qr-preview" class="qr-preview hidden"></div>
+        </section>
 
-        <div id="pane-import" role="tabpanel" class="pane hidden">
-          <p class="note info">New accounts are added and exact duplicates are skipped. Encrypted files ask for their password.</p>
-          <div class="card">
-            <div class="row fmt">
-              <span class="row-text grow">
-                <span class="row-title">Encrypted backup <span class="tag pos">Encrypted</span></span>
-                <span class="row-sub">Restore a password-protected KeyForge backup.</span>
-              </span>
-              <label class="btn secondary sm">Choose<input id="import-enc" type="file" accept=".json,application/json" hidden /></label>
-            </div>
-            <div class="row fmt">
-              <span class="row-text grow">
-                <span class="row-title">Plain backup</span>
-                <span class="row-sub">otpauth:// links from any app, or a JSON file from KeyForge 1.1.</span>
-              </span>
-              <label class="btn secondary sm">Choose<input id="import-plain" type="file" accept=".txt,.json,.html,.htm,text/plain,application/json,text/html" hidden /></label>
-            </div>
-            <div class="row fmt">
-              <span class="row-text grow">
-                <span class="row-title">QR images</span>
-                <span class="row-sub">Upload one or more QR images.</span>
-              </span>
-              <label class="btn secondary sm">Choose<input id="import-qr" type="file" accept="image/*" multiple hidden /></label>
-            </div>
-          </div>
+        <section class="card" aria-labelledby="import-title">
+          <div class="ttl"><svg class="ic sm"><use href="#i-upload"/></svg><h2 id="import-title">Import</h2></div>
+          <label class="dropzone" id="import-drop">
+            <svg class="ic"><use href="#i-upload"/></svg>
+            <span class="row-title">Upload a file or QR image</span>
+            <span class="row-sub">JSON, encrypted JSON, HTML, TXT or a QR image. KeyForge works out the format.</span>
+            <input id="import-file" type="file" accept=".json,.txt,.html,.htm,image/*,application/json,text/plain,text/html" multiple hidden />
+          </label>
           <div class="field">
             <label for="import-uri" class="label">Or paste otpauth:// links, one per line</label>
             <textarea id="import-uri" class="input area" rows="3" placeholder="otpauth://totp/..." spellcheck="false"></textarea>
-            <button id="import-uri-btn" class="btn secondary">Import pasted links</button>
           </div>
-        </div>
+          <button id="import-uri-btn" class="btn secondary block">Import pasted links</button>
+          <p class="fine left">New accounts are added and exact duplicates are skipped. Encrypted files ask for their password.</p>
+        </section>
       </main>
     </section>
 
     <!-- ============ QR codes ============ -->
     <section id="qr-view" class="view hidden" aria-labelledby="qr-title">
       <header class="pagebar">
-        <button id="qr-back" class="back-btn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
-        <h1 id="qr-title">QR codes</h1>
+        <button id="qr-back" class="icon-btn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+        <h1 id="qr-title">QR code</h1>
       </header>
-      <main class="scroll page center">
-        <p class="note soon">Anyone who scans one of these gets that account's secret. Keep them private.</p>
+      <main class="scroll page">
+        <p class="note soon">Anyone who scans this gets the account's secret. Keep it private.</p>
         <div class="qr-stage"><canvas id="qr-canvas" width="240" height="240" aria-label="QR code"></canvas></div>
         <p id="qr-caption" class="qr-caption"></p>
         <div class="qr-nav">
-          <button id="qr-prev" class="icon-btn outline" aria-label="Previous account"><svg class="ic" style="transform:rotate(180deg)"><use href="#i-chevron"/></svg></button>
+          <button id="qr-prev" class="icon-btn" aria-label="Previous account"><svg class="ic" style="transform:rotate(180deg)"><use href="#i-chevron"/></svg></button>
           <span id="qr-counter" class="qr-counter"></span>
-          <button id="qr-next" class="icon-btn outline" aria-label="Next account"><svg class="ic"><use href="#i-chevron"/></svg></button>
+          <button id="qr-next" class="icon-btn" aria-label="Next account"><svg class="ic"><use href="#i-chevron"/></svg></button>
         </div>
-        <button id="qr-download" class="btn primary block">Download PNG</button>
+        <button id="qr-download" class="btn secondary block"><svg class="ic sm"><use href="#i-download"/></svg><span id="qr-download-text">Download PNG</span></button>
       </main>
     </section>
 
@@ -315,53 +294,55 @@
     <div id="detail-sheet" class="scrim hidden">
       <button class="scrim-close" data-close aria-label="Close"></button>
       <div class="sheet" role="dialog" aria-labelledby="d-issuer">
-        <span class="handle"></span>
         <div class="sheet-head">
           <span id="d-initials" class="tile lg"></span>
           <span class="row-text grow">
             <span id="d-issuer" class="sheet-title"></span>
             <span id="d-label" class="row-sub"></span>
           </span>
-          <button class="icon-btn filled" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+          <button class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
         </div>
-        <div class="code-box">
-          <button id="d-code" class="code-big" aria-label="Copy code"></button>
-          <div class="timer inline" role="timer" id="d-timer">
-            <span class="bar"><span id="d-bar" class="bar-fill"></span></span>
-            <span id="d-timer-text" class="timer-text"></span>
+        <div class="sheet-body">
+          <div class="code-box">
+            <button id="d-code" class="code-big" aria-label="Copy code"></button>
+            <div class="timer inline" role="timer" id="d-timer">
+              <span class="bar"><span id="d-bar" class="bar-fill"></span></span>
+              <span id="d-timer-text" class="timer-text"></span>
+            </div>
+            <p id="d-next" class="next-line hidden"></p>
           </div>
-        </div>
-        <div id="d-actions" class="two">
-          <button id="d-copy" class="btn secondary">Copy code</button>
-          <button id="d-fill" class="btn primary">Fill on page</button>
-        </div>
-        <div id="d-confirm" class="confirm hidden">
-          <p id="d-confirm-text"></p>
-          <div class="two">
-            <button id="d-confirm-no" class="btn secondary">Cancel</button>
-            <button id="d-confirm-yes" class="btn danger">Delete</button>
+          <div id="d-actions" class="two">
+            <button id="d-copy" class="btn secondary">Copy code</button>
+            <button id="d-fill" class="btn primary">Fill on page</button>
           </div>
-        </div>
-        <div class="card outline">
-          <div class="row">
-            <svg class="ic sm sub"><use href="#i-globe"/></svg>
-            <span class="row-title grow">Website</span>
-            <span id="d-site" class="row-sub"></span>
+          <div id="d-confirm" class="confirm hidden">
+            <p id="d-confirm-text"></p>
+            <div class="two">
+              <button id="d-confirm-no" class="btn secondary">Cancel</button>
+              <button id="d-confirm-yes" class="btn danger">Delete</button>
+            </div>
           </div>
-          <button id="d-qr" class="row link">
-            <svg class="ic sm sub"><use href="#i-qr"/></svg>
-            <span class="row-title grow">Show QR code</span>
-            <svg class="ic sm mute"><use href="#i-chevron"/></svg>
-          </button>
-          <button id="d-edit" class="row link">
-            <svg class="ic sm sub"><use href="#i-edit"/></svg>
-            <span class="row-title grow">Edit details</span>
-            <svg class="ic sm mute"><use href="#i-chevron"/></svg>
-          </button>
-          <button id="d-delete" class="row link danger-text">
-            <svg class="ic sm"><use href="#i-delete"/></svg>
-            <span class="row-title grow">Delete account</span>
-          </button>
+          <div class="card flat">
+            <div class="row">
+              <svg class="ic sm mute"><use href="#i-globe"/></svg>
+              <span class="row-title grow">Website</span>
+              <span id="d-site" class="row-sub"></span>
+            </div>
+            <button id="d-qr" class="row link">
+              <svg class="ic sm mute"><use href="#i-qr"/></svg>
+              <span class="row-title grow">Show QR code</span>
+              <svg class="ic sm mute"><use href="#i-chevron"/></svg>
+            </button>
+            <button id="d-edit" class="row link">
+              <svg class="ic sm mute"><use href="#i-edit"/></svg>
+              <span class="row-title grow">Edit details</span>
+              <svg class="ic sm mute"><use href="#i-chevron"/></svg>
+            </button>
+            <button id="d-delete" class="row link danger-text">
+              <svg class="ic sm"><use href="#i-delete"/></svg>
+              <span class="row-title grow">Delete account</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -370,20 +351,18 @@
     <div id="form-sheet" class="scrim hidden">
       <button class="scrim-close" data-close aria-label="Close"></button>
       <div class="sheet tall" role="dialog" aria-labelledby="form-title">
-        <div class="sheet-top">
-          <span class="handle"></span>
-          <div class="sheet-head">
-            <h2 id="form-title" class="sheet-title grow">Add account</h2>
-            <button class="icon-btn filled" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
-          </div>
+        <div class="sheet-head">
+          <h2 id="form-title" class="sheet-title grow">Add account</h2>
+          <button class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
         </div>
         <div class="sheet-scroll">
-          <div id="qr-upload-wrap">
-            <label class="dashed">
-              <svg class="ic sm"><use href="#i-scan"/></svg>Upload a QR image
+          <div id="qr-options">
+            <div class="two">
+              <button id="f-scan" class="btn secondary sm"><svg class="ic sm"><use href="#i-scan"/></svg>Scan this page</button>
+              <button id="f-upload" class="btn secondary sm"><svg class="ic sm"><use href="#i-upload"/></svg>Upload QR</button>
               <input id="f-qr" type="file" accept="image/*" hidden />
-            </label>
-            <p class="fine">Or enter the details</p>
+            </div>
+            <p id="f-qr-hint" class="fine">Scan the QR code on the page you're on, upload an image, or paste a screenshot (Ctrl+V).</p>
           </div>
           <div class="field">
             <label for="f-issuer" class="label">Service</label>
@@ -442,26 +421,27 @@
     <div id="pw-sheet" class="scrim hidden">
       <button class="scrim-close" data-close aria-label="Close"></button>
       <div class="sheet" role="dialog" aria-labelledby="pw-title">
-        <span class="handle"></span>
         <div class="sheet-head">
           <h2 id="pw-title" class="sheet-title grow">Change master password</h2>
-          <button class="icon-btn filled" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+          <button class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
         </div>
-        <p class="muted small">You need the current password. There is no recovery if you forget the new one.</p>
-        <div class="field">
-          <label for="cp-old" class="label">Current password</label>
-          <input id="cp-old" class="input" type="password" autocomplete="off" />
+        <div class="sheet-body">
+          <p class="muted small">You need the current password. There is no recovery if you forget the new one.</p>
+          <div class="field">
+            <label for="cp-old" class="label">Current password</label>
+            <input id="cp-old" class="input" type="password" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="cp-new" class="label">New password</label>
+            <input id="cp-new" class="input" type="password" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="cp-new2" class="label">Confirm new password</label>
+            <input id="cp-new2" class="input" type="password" autocomplete="off" />
+          </div>
+          <p id="cp-error" class="error hidden" role="alert"></p>
+          <button id="cp-submit" class="btn primary block">Update password</button>
         </div>
-        <div class="field">
-          <label for="cp-new" class="label">New password</label>
-          <input id="cp-new" class="input" type="password" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="cp-new2" class="label">Confirm new password</label>
-          <input id="cp-new2" class="input" type="password" autocomplete="off" />
-        </div>
-        <p id="cp-error" class="error hidden" role="alert"></p>
-        <button id="cp-submit" class="btn primary block">Update password</button>
       </div>
     </div>
 
@@ -469,18 +449,19 @@
     <div id="prompt-sheet" class="scrim hidden">
       <button class="scrim-close" data-close aria-label="Cancel"></button>
       <div class="sheet" role="dialog" aria-labelledby="prompt-title">
-        <span class="handle"></span>
         <div class="sheet-head">
           <h2 id="prompt-title" class="sheet-title grow">Backup password</h2>
         </div>
-        <p class="muted small">Enter the master password that was in use when this backup was made.</p>
-        <div class="field">
-          <label for="prompt-input" class="label">Password</label>
-          <input id="prompt-input" class="input" type="password" autocomplete="off" />
-        </div>
-        <div class="two">
-          <button id="prompt-cancel" class="btn secondary">Cancel</button>
-          <button id="prompt-ok" class="btn primary">Import</button>
+        <div class="sheet-body">
+          <p class="muted small">Enter the master password that was in use when this backup was made.</p>
+          <div class="field">
+            <label for="prompt-input" class="label">Password</label>
+            <input id="prompt-input" class="input" type="password" autocomplete="off" />
+          </div>
+          <div class="two">
+            <button id="prompt-cancel" class="btn secondary">Cancel</button>
+            <button id="prompt-ok" class="btn primary">Import</button>
+          </div>
         </div>
       </div>
     </div>
@@ -496,10 +477,13 @@
           <span class="row-title issuer"></span>
           <span class="row-sub label-line"></span>
         </span>
-        <span class="code"></span>
+        <span class="code-col">
+          <span class="code"></span>
+          <span class="next hidden"></span>
+        </span>
         <span class="period-chip hidden"></span>
       </button>
-      <button class="icon-btn accent act-copy" aria-label="Copy code"><svg class="ic sm"><use href="#i-copy"/></svg></button>
+      <button class="icon-btn plain accent act-copy" aria-label="Copy code"><svg class="ic sm"><use href="#i-copy"/></svg></button>
       <button class="btn primary xs act-fill hidden">Fill</button>
     </div>
   </template>
@@ -509,6 +493,7 @@
   <script src="crypto.js"></script>
   <script src="totp.js"></script>
   <script src="storage.js"></script>
+  <script src="migration.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

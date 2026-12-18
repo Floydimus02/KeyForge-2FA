@@ -3,7 +3,7 @@
 // It sends nothing anywhere. When asked, it looks at input fields' attributes
 // to find the most likely one-time-code field and writes the value, firing
 // the events that modern web frameworks listen for. Only the main page and
-// frames from the same origin fill.
+// frames from the same origin fill. After filling it can press Enter.
 
 (() => {
   "use strict";
@@ -94,6 +94,69 @@
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
+  // Some sites split the code into one box per digit. When the chosen field
+  // holds a single character, collect its sibling one-character boxes.
+  function digitBoxes(target, length) {
+    if (target.maxLength !== 1) {
+      return null;
+    }
+    let scope = target.parentElement;
+    for (let depth = 0; scope && depth < 4; depth++) {
+      const boxes = Array.from(scope.querySelectorAll("input")).filter((el) => isFillable(el) && el.maxLength === 1);
+      if (boxes.length >= length) {
+        return boxes.slice(boxes.indexOf(target) >= 0 ? boxes.indexOf(target) : 0).slice(0, length);
+      }
+      scope = scope.parentElement;
+    }
+    return null;
+  }
+
+  function key(el, type) {
+    const ev = new KeyboardEvent(type, {
+      key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true
+    });
+    el.dispatchEvent(ev);
+    return ev;
+  }
+
+  // Press Enter for the user: send the Enter key events, and if no script
+  // handled them, submit the field's form the way a real Enter would.
+  function pressEnter(el) {
+    const down = key(el, "keydown");
+    key(el, "keypress");
+    key(el, "keyup");
+    if (down.defaultPrevented || !el.form) {
+      return;
+    }
+    try {
+      if (typeof el.form.requestSubmit === "function") {
+        el.form.requestSubmit();
+      } else {
+        el.form.submit();
+      }
+    } catch (e) {
+      /* the page blocked submission */
+    }
+  }
+
+  function fill(target, code, submit) {
+    const boxes = digitBoxes(target, code.length);
+    let last = target;
+    if (boxes) {
+      boxes.forEach((box, i) => {
+        box.focus();
+        setValue(box, code.charAt(i));
+      });
+      last = boxes[boxes.length - 1];
+    } else {
+      target.focus();
+      setValue(target, code);
+    }
+    if (submit) {
+      setTimeout(() => pressEnter(last), 80);
+    }
+  }
+
   // Security: KeyForge fills only the main page and frames from the same
   // origin as the main page. A third-party frame (an advert, a widget, a
   // hostile embed) never receives a code, even if it shows a code-like field.
@@ -121,8 +184,7 @@
 
     const target = findTarget();
     if (target) {
-      target.focus();
-      setValue(target, String(message.code));
+      fill(target, String(message.code), message.submit !== false);
       sendResponse({ ok: true });
       return true;
     }
