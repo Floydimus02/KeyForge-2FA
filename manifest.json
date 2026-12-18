@@ -7,7 +7,7 @@
   "author": "KeyForge 2FA contributors",
   "browser_specific_settings": {
     "gecko": {
-      "id": "keyforge-2fa@local.extension",
+      "id": "{149ca564-fca6-45bf-832d-ec77c34bdcf4}",
       "strict_min_version": "142.0",
       "data_collection_permissions": {
         "required": [
