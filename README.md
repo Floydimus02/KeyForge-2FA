@@ -10,7 +10,7 @@
   <a href="https://addons.mozilla.org/firefox/addon/keyforge-2fa/"><img src="https://img.shields.io/amo/v/%7B149ca564-fca6-45bf-832d-ec77c34bdcf4%7D?label=Add-on&logo=firefoxbrowser&color=FF7139" alt="Version on Firefox Add-ons"></a>
   <a href="https://github.com/Floydimus02/KeyForge-2FA/blob/main/manifest.json"><img src="https://img.shields.io/github/manifest-json/v/Floydimus02/KeyForge-2FA?label=Version&color=2F80FF" alt="Version"></a>
   <a href="https://www.mozilla.org/firefox/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FFloydimus02%2FKeyForge-2FA%2Fmain%2Fmanifest.json&query=%24.browser_specific_settings.gecko.strict_min_version&label=Firefox&suffix=%20and%20later&logo=firefoxbrowser&logoColor=white&color=FF7139" alt="Firefox version"></a>
-  <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img src="https://img.shields.io/badge/Licence-GPL--3.0-blue.svg" alt="Licence: GPL-3.0"></a>
+  <a href="https://www.gnu.org/licenses/agpl-3.0.html"><img src="https://img.shields.io/badge/Licence-AGPL--3.0-blue.svg" alt="Licence: AGPL-3.0"></a>
   <a href="https://github.com/Floydimus02/KeyForge-2FA"><img src="https://img.shields.io/badge/Free-Open%20source-0B7A5C" alt="Free and open source"></a>
 </p>
 
@@ -160,9 +160,11 @@ KeyForge-2FA/
 ├── content.js        Fills the code box (or digit boxes) and presses Enter, main frame and same-origin only
 ├── background.js     Auto-lock alarm and the fill shortcut
 ├── fonts/            Inter (latin, variable weight) and its licence
-├── vendor/           QR generator and QR reader (both MIT)
+├── vendor/           QR generator and QR reader (MIT and Apache 2.0)
 ├── icons/            Toolbar icon
 ├── Screenshots/      Images for this page and the store
+├── LICENSES/         Licences of the third-party parts
+├── NOTICE.md         Who made it, how to credit it and what is covered
 └── LICENSE
 ```
 
@@ -216,20 +218,47 @@ KeyForge-2FA/
 | 1.1.0 | 2026 | Encrypted backup, multi-format import and export, QR codes, sort |
 | 1.0.0 | June 2026 | First release |
 
-## Built with
+## Credits
 
-| Component | Licence |
-|---|---|
-| [Inter](https://github.com/rsms/inter) typeface | SIL Open Font License 1.1, see [fonts/OFL.txt](fonts/OFL.txt) |
-| [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase | MIT |
-| [jsQR](https://github.com/cozmo/jsQR) by Cosmo Wolfe | MIT |
+### People
+
+| Who | What they did | Licence of their work |
+|---|---|---|
+| [Floydimus](https://www.prismo.net/) | Idea, design, code, writing and images | [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) |
+
+### Built with
+
+| What | Made by | Licence |
+|---|---|---|
+| [Inter](https://github.com/rsms/inter) | The Inter Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org), see [fonts/OFL.txt](fonts/OFL.txt) |
+| [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) | Kazuhiko Arase | [MIT](https://opensource.org/license/mit), see [LICENSES/MIT.txt](LICENSES/MIT.txt) |
+| [jsQR](https://github.com/cozmo/jsQR) | Cosmo Wolfe | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), see [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) |
+
+### References
+
+| Source | Used for | Licence |
+|---|---|---|
+| [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238) and [RFC 4226](https://www.rfc-editor.org/rfc/rfc4226) | How the codes are calculated | Open standards |
+| [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) | Reading Base32 secret keys | Open standard |
 
 Every name and code in these screenshots is made up.
 
 ## Licence
 
-[![Licence: GPL-3.0](https://img.shields.io/badge/Licence-GPL--3.0-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/Licence-AGPL--3.0-9BF6FF)](https://www.gnu.org/licenses/agpl-3.0.html)
 
-Copyright (C) 2026 Floydimus.
+Copyright (C) 2026 [Floydimus](https://www.prismo.net/).
 
-KeyForge 2FA is free software under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html). Any distributed version, modified or not, must remain open under the same licence; it can never be made closed-source or proprietary. Issues and pull requests are welcome, and by contributing you agree your work is licensed the same way. It is distributed without any warranty. See [LICENSE](LICENSE) for the full text.
+**You can** use, study, change, share and sell KeyForge 2FA.
+
+**You must**, if you share it or host a modified version for others:
+
+- offer the full source under the same licence
+- keep the credit to Floydimus in the code and the app
+- say what you changed
+
+**Third-party parts** keep their own licences, listed under [Credits](#credits).
+
+**Contributions** are welcome, and are accepted under the same licence.
+
+**No warranty.** See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for the full terms.
