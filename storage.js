@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
+
 // storage.js
 // Vault-aware persistence. The decrypted account list lives only in popup
 // memory. On disk (storage.local) only the encrypted vault is kept. The derived

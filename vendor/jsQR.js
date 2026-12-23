@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT
-// jsQR v1.4.0 — https://github.com/cozmo/jsQR — MIT License, Copyright (c) 2017 Cosmo Wolfe
+// SPDX-License-Identifier: Apache-2.0
+// jsQR v1.4.0, https://github.com/cozmo/jsQR, by Cosmo Wolfe. Apache License 2.0, see LICENSES/Apache-2.0.txt. Only this header was added.
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory();

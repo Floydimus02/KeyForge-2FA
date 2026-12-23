@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
+
 // content.js
 // Runs on every page and frame, idle until the popup asks it to fill a code.
 // It sends nothing anywhere. When asked, it looks at input fields' attributes

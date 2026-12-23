@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Floydimus · KeyForge 2FA
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
 
 // popup.js: KeyForge 2FA controller (encrypted vault, toolbar popup).
 "use strict";

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
+
 // totp.js
 // Time-based One-Time Password core (RFC 6238 / RFC 4226).
 // No external dependencies. Uses the browser Web Crypto API.

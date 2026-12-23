@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Floydimus · KeyForge 2FA
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
 
 // background.js
 // 1. Auto-lock. The popup arms an alarm at unlock time and on every open;

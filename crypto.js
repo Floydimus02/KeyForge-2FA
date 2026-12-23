@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
+
 // crypto.js
 // Vault encryption primitives. PBKDF2-SHA256 derives an AES-GCM key from the
 // master password; AES-GCM (authenticated) encrypts the account list. A wrong

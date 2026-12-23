@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Floydimus · KeyForge 2FA
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
 
 // migration.js: the otpauth-migration:// format, the one QR code that holds
 // several accounts. Google Authenticator uses it to move accounts between
