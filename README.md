@@ -211,6 +211,7 @@ KeyForge-2FA/
 
 | Version | Date | What changed |
 |---|---|---|
+| 1.2.4 | December 2026 | Licence changed from GPL-3.0 to AGPL-3.0, with a credit line in Settings. The QR reader is now correctly listed as Apache 2.0. Nothing else changes |
 | 1.2.3 | December 2026 | Finds code boxes by their labels and nearby text, so sites such as Kite by Zerodha fill. A page with one empty number box counts as a code page. Tabs opened before an install or update get the fill script on demand |
 | 1.2.2 | December 2026 | The shortcut finishes the job when it has to open the popup: after unlocking it fills the code by itself, and with several matching accounts or none it puts a Fill button on every account |
 | 1.2.1 | December 2026 | Keyboard shortcut (Alt+Shift+K) to fill the matched code. Fill presses Enter, fills one-digit boxes and closes the popup. Next code in the last 15 seconds. Scan the QR code on the current page, or paste a screenshot. One export page with JSON, encrypted JSON, HTML, TXT and a single QR for all accounts. One import button that detects the format, including Google migration QR codes and Aegis JSON. Export, import and QR upload open in a tab so file dialogs work. Lighter type in the Vault style |

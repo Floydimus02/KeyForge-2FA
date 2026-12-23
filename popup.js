@@ -8,7 +8,8 @@ const api = (typeof browser !== "undefined" && browser.runtime) ? browser : chro
 const storageLocal = ((typeof browser !== "undefined" && browser.storage) ? browser : chrome).storage.local;
 
 const GITHUB_URL = "https://github.com/Floydimus02/KeyForge-2FA";
-const LICENCE_URL = "https://www.gnu.org/licenses/gpl-3.0.html";
+const LICENCE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
+const AUTHOR_URL = "https://www.prismo.net/";
 const LOW_SECONDS = 7;          // the timer turns amber in the last seconds
 const SHARED_PERIOD = 30;       // the vault timer follows the standard 30 s step
 const NEXT_WINDOW = 15;         // the next code shows in the last 15 seconds
@@ -48,7 +49,7 @@ const els = {
   toggleMatch: $("toggle-match"), toggleHide: $("toggle-hide"), toggleNext: $("toggle-next"),
   toggleSubmit: $("toggle-submit"), openBackup: $("open-backup"),
   shortcutKeys: $("shortcut-keys"), shortcutChange: $("shortcut-change"),
-  aboutVersion: $("about-version"), aboutGithub: $("about-github"), aboutLicense: $("about-license"),
+  aboutVersion: $("about-version"), aboutGithub: $("about-github"), aboutAuthor: $("about-author"), aboutLicense: $("about-license"),
   // Export and import
   backupBack: $("backup-back"), exportFormat: $("export-format"), exportTag: $("export-tag"),
   exportDesc: $("export-desc"), exportGo: $("export-go"), exportQrPreview: $("export-qr-preview"),
@@ -873,6 +874,7 @@ function fillAbout() {
   try { els.aboutVersion.textContent = api.runtime.getManifest().version; } catch (e) { /* ignore */ }
   els.aboutGithub.href = GITHUB_URL;
   els.aboutLicense.href = LICENCE_URL;
+  els.aboutAuthor.href = AUTHOR_URL;
 }
 
 // ---- Change master password ----
