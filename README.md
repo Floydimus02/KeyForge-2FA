@@ -225,7 +225,7 @@ KeyForge-2FA/
 
 | Who | What they did | Licence of their work |
 |---|---|---|
-| [Floydimus](https://www.prismo.net/) | Idea, design, code, writing and images | [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) |
+| [Floydimus](https://butwhy.wtf/) | Idea, design, code, writing and images | [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) |
 
 ### Built with
 
@@ -248,14 +248,14 @@ Every name and code in these screenshots is made up.
 
 [![Licence: AGPL-3.0](https://img.shields.io/badge/Licence-AGPL--3.0-9BF6FF)](https://www.gnu.org/licenses/agpl-3.0.html)
 
-Copyright (C) 2026 [Floydimus](https://www.prismo.net/).
+Copyright (C) 2026 [Floydimus](https://butwhy.wtf/).
 
 **You can** use, study, change, share and sell KeyForge 2FA.
 
 **You must**, if you share it or host a modified version for others:
 
 - offer the full source under the same licence
-- keep the credit to Floydimus in the code and the app
+- keep the credit to [Floydimus](https://butwhy.wtf/) in the code and the app
 - say what you changed
 
 **Third-party parts** keep their own licences, listed under [Credits](#credits).

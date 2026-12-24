@@ -9,7 +9,7 @@ const storageLocal = ((typeof browser !== "undefined" && browser.storage) ? brow
 
 const GITHUB_URL = "https://github.com/Floydimus02/KeyForge-2FA";
 const LICENCE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
-const AUTHOR_URL = "https://www.prismo.net/";
+const AUTHOR_URL = "https://butwhy.wtf/";
 const LOW_SECONDS = 7;          // the timer turns amber in the last seconds
 const SHARED_PERIOD = 30;       // the vault timer follows the standard 30 s step
 const NEXT_WINDOW = 15;         // the next code shows in the last 15 seconds
