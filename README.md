@@ -46,30 +46,35 @@ You press Fill. I type the code, press Enter and step aside.
 | Keyboard shortcut | **Alt+Shift+K** fills the code for the site you're on without opening the popup, and a tick on my icon confirms it. If I'm locked, I open, and fill as soon as you unlock |
 | Codes | Every account's live code, with one shared bar for when they change |
 | Next code | Optional: in a code's last 15 seconds, the next one shows underneath, on the main page and in the details |
-| Account details | The full code, Copy, Fill, the website, the QR code, Edit and Delete |
+| Account details | The code, its countdown and the website, with Fill, Copy, QR code, Edit and Delete in one row |
 | Add | Scan the QR code on the page you're on, upload or paste a QR image, type the details, or paste a whole `otpauth://` link |
 | Two logins, one service | Each row shows its account name, so personal and work stay apart |
 | Search | By service, account or website |
 | Sort | A to Z, Z to A, Newest first, Oldest first, Most used first, Custom order with drag to reorder |
-| Hide codes | One tap hides every code; a setting hides them each time I open |
+| Hide codes | A setting hides every code in the list. Open an account to see its code |
 | Master password | Encrypts every secret; change it whenever you know the current one |
-| Auto-lock | 5 min, 15 min, 30 min, 1 hour, or Off |
+| Auto-lock | 5 min, 15 min, 30 min, 1 hour, or Off. I also lock whenever Firefox restarts, whichever you pick |
 | Export | JSON, encrypted JSON, HTML, TXT, or one QR code that carries every account |
 | Import | One upload button for any file or QR image: I work out the format |
 
 SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes follow RFC 6238 and pass its published test vectors.
 
+<p align="center">
+  <img src="Screenshots/07_details.png" alt="The account sheet: code, countdown, and Fill, Copy, QR code, Edit and Delete">
+</p>
+
 ## Function
 
 - **Main frame only.** When you press Fill, I type the code into the page you're on, or into a frame from that same site. A third-party frame inside the page (an advert, a widget, a hostile embed) never receives it, even if it shows a code box. It doesn't even get a reply.
 - **Fill, Enter, gone.** I type the code, press Enter for you and close. Six separate digit boxes? I fill each one. Prefer to press Enter yourself? Turn it off in Settings.
+- **The whole row is a button.** Turn on **Fill when I click an account** and one click anywhere on the account fills its code. The arrow beside it opens the details. A double click still fills only once.
 - **One key, no clicks.** Press **Alt+Shift+K** on a sign-in page and I fill the matching code, press Enter and show a tick on my icon. Locked? I open, you type your password, and I fill the code the moment you unlock. Two accounts for the site, or none saved for it? I open with a Fill button on every account so you choose. A code with under two seconds left? I wait for the fresh one.
 - **Scan without a camera.** Setting up 2FA? Press **Scan this page** and I read the QR code straight off the site. Or paste a screenshot.
 - **The right code, first.** I match your current tab to each account's website. No website saved? I match by service name, so Google finds accounts.google.com.
 - **Encrypted at rest.** AES-256-GCM, with a key made from your master password by PBKDF2 over 600,000 rounds. On disk there is only ciphertext.
-- **Locked when you leave.** Pick the idle time and I wipe my key from memory when it runs out. Turn auto-lock off and I still lock when Firefox closes.
+- **Locked when you leave.** Pick the idle time and I wipe my key from memory when it runs out. Whatever you pick, even Off, I lock when Firefox closes and ask for your password when it starts again.
 - **Offline, always.** No network calls, no servers, no analytics. Even the typeface ships inside me. My manifest declares that I collect no data.
-- **Touch only when asked.** My page script sits idle until you press Fill. It reads input fields, their labels and the words next to them ("External TOTP", "Verification code") to find the code box, writes the code, and sends nothing anywhere. A tab opened before I was installed gets the script the moment you press Fill.
+- **Touch only when asked.** My page script sits idle until you ask me to fill. It reads input fields, their labels and the words next to them ("External TOTP", "Verification code") to find the code box, writes the code, and sends nothing anywhere. A tab opened before I was installed gets the script the moment you ask me to fill.
 - **Yours to move.** One QR code in Google's migration format moves every account to Google Authenticator, Aegis or 2FAS in a single scan. Standard `otpauth://` links cover the rest.
 - **File dialogs that work.** Firefox closes a popup the moment a file dialog opens, so export, import and QR upload open in a tab of their own.
 - **Readable in an afternoon.** Plain JavaScript, no build step, no frameworks. Two small, vendored QR libraries.
@@ -81,8 +86,8 @@ SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes fol
 - **Light to read.** Inter at regular and medium weights, thin line icons, soft grey cards on white, a rule under each card's title. The same quiet style as Vault.
 - **Colour that means something.** Blue is the action. Green means encrypted. Orange means plain text, handle with care. Red deletes.
 - **Made for one hand.** Details, forms and confirmations rise as sheets. Escape closes them. Nothing jumps under your cursor.
-- **Private in a tap.** The eye hides every code: on a shared screen, in a meeting, on a call.
-- **Calm to look at.** White space, one typeface, one accent. Nothing else competes for your attention.
+- **Private when you need it.** One switch in Settings hides every code in the list: on a shared screen, in a meeting, on a call.
+- **Calm to look at.** Settings and lock at the top, search and add at the bottom, codes in between. White space, one typeface, one accent. Nothing else competes for your attention.
 - **Accessible.** Real buttons and labels throughout, readable contrast, every icon named for screen readers, and motion that stops when your system asks for less.
 
 <p align="center">
@@ -98,7 +103,7 @@ SHA1, SHA256 and SHA512. 6 or 8 digits. A period of 10 to 120 seconds. Codes fol
 | Integrity | GCM's authentication tag catches tampering and wrong passwords |
 | On disk | Only the encrypted vault, plus display settings (sort, auto-lock time, switches). Secrets, names, websites and usage counts are all inside the encryption |
 | In memory | My key sits in Firefox's session storage, held in memory and cleared when Firefox closes. Decrypted codes exist only while my popup is open |
-| Filling | Main page and same-origin frames only, and only when you press Fill |
+| Filling | Main page and same-origin frames only, and only when you press Fill, use the shortcut, or click an account with fill on click turned on |
 | Network | None |
 
 **There is no password recovery.** Forget the master password and the vault cannot be opened. That is deliberate. Keep an encrypted backup and remember its password.
@@ -144,7 +149,7 @@ Firefox installs my updates on its own.
 
 Firefox removes a temporary add-on when it restarts.
 
-**Coming from 1.1?** Your vault carries over untouched and your sort order maps across. Your accounts have no website yet, so I match them by name until you add one under **Edit details**.
+**Coming from 1.1?** Your vault carries over untouched and your sort order maps across. Your accounts have no website yet, so I match them by name until you add one: open the account and press **Edit**.
 
 **What's inside**
 
@@ -173,13 +178,14 @@ KeyForge-2FA/
 
 | To | Do |
 |---|---|
-| Add an account | Click **+**. On the site's 2FA setup page, press **Scan this page**. Or press **Upload QR** (opens a tab), paste a screenshot with Ctrl+V, or type the secret key. A whole `otpauth://` link fills every field |
+| Add an account | Click **+**, beside the search box. On the site's 2FA setup page, press **Scan this page**. Or press **Upload QR** (opens a tab), paste a screenshot with Ctrl+V, or type the secret key. A whole `otpauth://` link fills every field |
 | Link it to a site | Type the website, or press the **Use** shortcut under the field to take the current site |
-| Sign in | Press **Alt+Shift+K** on the site. Or open me and press **Fill** under "On this site". I fill, press Enter and close |
-| Change the shortcut | Settings, **Change shortcut**, or in Firefox: Add-ons and themes, the gear icon, **Manage Extension Shortcuts** |
-| Copy a code | Press the copy icon, or open the account and press **Copy code** |
+| Sign in | Press **Alt+Shift+K** on the site. Or open me and press **Fill** under "On this site", or click the account itself if you turned on **Fill when I click an account**. I fill, press Enter and close |
+| Fill with one click | Settings, **Fill when I click an account**. The arrow beside each account opens its details |
+| Change the shortcut | Settings, **Change shortcut** under the shortcut keys, or in Firefox: Add-ons and themes, the gear icon, **Manage Extension Shortcuts** |
+| Copy a code | Press the copy icon, or open the account and press **Copy** |
 | See the next code | Settings, **Show the next code** |
-| Hide codes | Press the eye. For every time I open: Settings, **Hide codes on open** |
+| Hide codes | Settings, **Hide codes on open**. It takes effect at once. Open an account to see its code |
 | Reorder | Sort menu, **Custom order**, then drag the handle on each row |
 | Change auto-lock | Settings, **Auto-lock** |
 | Back up | Settings, **Export and import**, choose **Encrypted JSON**, press Export |
@@ -192,12 +198,12 @@ KeyForge-2FA/
 | Permission | Why I need it |
 |---|---|
 | `storage` | Keep the encrypted vault and your display settings |
-| `tabs` | Read the current tab's address for "On this site", send the code to that tab when you press Fill, and open export and import in a tab |
-| `scripting` | Add the fill script to a tab that was open before KeyForge was installed or updated, only when you press Fill or the shortcut |
+| `tabs` | Read the current tab's address for "On this site", send the code to that tab when you ask me to fill, and open export and import in a tab |
+| `scripting` | Add the fill script to a tab that was open before KeyForge was installed or updated, only when you ask me to fill |
 | `activeTab` | Read the QR code on the current page when you press **Scan this page**. Only at that moment, only that tab |
 | `clipboardWrite` | Copy a code when you ask |
 | `alarms` | Run auto-lock |
-| Page script on all sites | Wait idle until you press Fill, then type the code and press Enter. Main frame and same-origin frames only |
+| Page script on all sites | Wait idle until you ask me to fill, then type the code and press Enter. Main frame and same-origin frames only |
 
 ## Make it yours
 
@@ -212,6 +218,7 @@ KeyForge-2FA/
 
 | Version | Date | What changed |
 |---|---|---|
+| 1.3.0 | December 2026 | A leaner popup. Add moves beside the search box, and Settings gets a gear. The account sheet puts the code, its countdown and five labelled actions on one compact screen. Squarer corners throughout. Change shortcut sits under the shortcut keys. Settings now says that KeyForge locks when Firefox restarts, whichever auto-lock time you pick. The eye button is gone: use Hide codes on open in Settings |
 | 1.2.5 | December 2026 | New setting, Fill when I click an account: one click on an account fills its code, and the arrow beside it opens the details. A double click fills only once |
 | 1.2.4 | December 2026 | Licence changed from GPL-3.0 to AGPL-3.0, with a credit line in Settings. The QR reader is now correctly listed as Apache 2.0. Nothing else changes |
 | 1.2.3 | December 2026 | Finds code boxes by their labels and nearby text, so sites such as Kite by Zerodha fill. A page with one empty number box counts as a code page. Tabs opened before an install or update get the fill script on demand |

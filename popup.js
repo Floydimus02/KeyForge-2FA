@@ -37,7 +37,7 @@ const els = {
   authTitle: $("auth-title"), authSub: $("auth-sub"), authPw: $("auth-pw"), authPw2: $("auth-pw2"),
   authPw2Wrap: $("auth-pw2-wrap"), authNote: $("auth-note"), authError: $("auth-error"), authSubmit: $("auth-submit"),
   // Vault
-  btnHide: $("btn-hide"), btnAdd: $("btn-add"), btnSettings: $("btn-settings"), btnLock: $("btn-lock"),
+  btnAdd: $("btn-add"), btnSettings: $("btn-settings"), btnLock: $("btn-lock"),
   vaultTimer: $("vault-timer"), vaultBar: $("vault-bar"), vaultTimerText: $("vault-timer-text"),
   siteSection: $("site-section"), sitePill: $("site-pill"), siteList: $("site-list"),
   listSection: $("list-section"), listTitle: $("list-title"), allList: $("all-list"),
@@ -278,7 +278,6 @@ async function handleAuthSubmit() {
 async function enterApp(list) {
   accounts = list.map(Store.normalise);
   masked = Boolean(prefs.hideOnOpen);
-  updateHideButton();
   updateLockLine();
   await detectHost();
   showView("vault");
@@ -527,18 +526,6 @@ async function tick() {
 function startTicking() { if (!tickHandle) tickHandle = setInterval(tick, 1000); }
 function stopTicking() { clearInterval(tickHandle); tickHandle = null; }
 
-// ---- Privacy ----
-function updateHideButton() {
-  els.btnHide.setAttribute("aria-pressed", masked ? "true" : "false");
-  els.btnHide.setAttribute("aria-label", masked ? "Show codes" : "Hide codes");
-  els.btnHide.querySelector("use").setAttribute("href", masked ? "#i-eye-off" : "#i-eye");
-}
-function toggleMasked() {
-  masked = !masked;
-  updateHideButton();
-  tick();
-}
-
 // ---- Custom order (drag and drop) ----
 let dragId = null;
 function bindDrag(node) {
@@ -645,7 +632,7 @@ function openDetail(id) {
   els.dInitials.textContent = initials(acc);
   els.dIssuer.textContent = displayTitle(acc);
   els.dLabel.textContent = acc.issuer ? acc.label : "";
-  els.dSite.textContent = acc.website || (matchesSite(acc) ? currentHost + " (by name)" : "Not set");
+  els.dSite.textContent = acc.website || (matchesSite(acc) ? currentHost + " (by name)" : "");
   els.dConfirm.classList.add("hidden");
   els.dActions.classList.remove("hidden");
   els.dCode.textContent = "";
@@ -870,7 +857,6 @@ async function toggleHideOnOpen() {
   masked = prefs.hideOnOpen;
   await savePrefs();
   paintSettings();
-  updateHideButton();
   tick();
 }
 // The keyboard shortcut that fills the matched code, as Firefox has it now.
@@ -1318,7 +1304,6 @@ function bindEvents() {
   els.authView.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); handleAuthSubmit(); } });
 
   // Vault
-  els.btnHide.addEventListener("click", toggleMasked);
   els.btnAdd.addEventListener("click", () => openForm(null));
   els.btnSettings.addEventListener("click", openSettings);
   els.btnLock.addEventListener("click", lockVault);
