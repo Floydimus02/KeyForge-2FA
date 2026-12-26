@@ -42,6 +42,7 @@ You press Fill. I type the code, press Enter and step aside.
 |---|---|
 | On this site | The code for the site in your current tab, at the top, with a Fill button |
 | Fill | The code typed into the page's code box (or split across one-digit boxes), Enter pressed, and the popup closed. Only the main page and same-origin frames, never a third-party frame |
+| Fill on click | Optional: click an account and I fill its code straight away. The arrow beside it opens the details. Turn it on in Settings, under Fill |
 | Keyboard shortcut | **Alt+Shift+K** fills the code for the site you're on without opening the popup, and a tick on my icon confirms it. If I'm locked, I open, and fill as soon as you unlock |
 | Codes | Every account's live code, with one shared bar for when they change |
 | Next code | Optional: in a code's last 15 seconds, the next one shows underneath, on the main page and in the details |
@@ -211,6 +212,7 @@ KeyForge-2FA/
 
 | Version | Date | What changed |
 |---|---|---|
+| 1.2.5 | December 2026 | New setting, Fill when I click an account: one click on an account fills its code, and the arrow beside it opens the details. A double click fills only once |
 | 1.2.4 | December 2026 | Licence changed from GPL-3.0 to AGPL-3.0, with a credit line in Settings. The QR reader is now correctly listed as Apache 2.0. Nothing else changes |
 | 1.2.3 | December 2026 | Finds code boxes by their labels and nearby text, so sites such as Kite by Zerodha fill. A page with one empty number box counts as a code page. Tabs opened before an install or update get the fill script on demand |
 | 1.2.2 | December 2026 | The shortcut finishes the job when it has to open the popup: after unlocking it fills the code by itself, and with several matching accounts or none it puts a Fill button on every account |

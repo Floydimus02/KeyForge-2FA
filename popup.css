@@ -231,6 +231,9 @@ select.input { appearance: none; -moz-appearance: none; padding-right: 36px; cur
 .acct-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; text-align: left; }
 .acct-main .row-title { font-weight: 500; }
 .acct-main .row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct.click-fill .icon-btn { width: 32px; }
+.acct.click-fill .act-more { color: var(--mute); }
+.acct.click-fill .acct-main:hover .row-title { color: var(--accent-ink); }
 .code-col { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 .code { font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .5px; white-space: nowrap; line-height: 1.15; }
 .code.invalid { font-size: 12px; font-weight: 500; color: var(--neg); letter-spacing: 0; }

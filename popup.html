@@ -186,7 +186,7 @@
           <div class="row">
             <span class="row-text grow">
               <span class="row-title">Hide codes on open</span>
-              <span class="row-sub">Tap an account to see its code</span>
+              <span class="row-sub">Open an account to see its code</span>
             </span>
             <button id="toggle-hide" class="switch" aria-pressed="false" aria-label="Hide codes on open"><span class="track"><span class="knob"></span></span></button>
           </div>
@@ -194,6 +194,13 @@
 
         <section class="card">
           <div class="ttl"><svg class="ic sm"><use href="#i-fill"/></svg><h2>Fill</h2></div>
+          <div class="row">
+            <span class="row-text grow">
+              <span class="row-title">Fill when I click an account</span>
+              <span class="row-sub">Details move to the arrow beside each account</span>
+            </span>
+            <button id="toggle-click-fill" class="switch" aria-pressed="false" aria-label="Fill when I click an account"><span class="track"><span class="knob"></span></span></button>
+          </div>
           <div class="row">
             <span class="row-text grow">
               <span class="row-title">Press Enter after filling</span>
@@ -496,6 +503,7 @@
       </button>
       <button class="icon-btn plain accent act-copy" aria-label="Copy code"><svg class="ic sm"><use href="#i-copy"/></svg></button>
       <button class="btn primary xs act-fill hidden">Fill</button>
+      <button class="icon-btn plain act-more hidden" aria-label="Details"><svg class="ic sm"><use href="#i-chevron"/></svg></button>
     </div>
   </template>
 

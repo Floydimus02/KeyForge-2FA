@@ -23,7 +23,7 @@ const START_VIEW = PARAMS.get("view") || "";
 const START_ID = PARAMS.get("id") || "";
 
 // ---- Preferences (not secret, kept in storage.local) ----
-const DEFAULT_PREFS = { sort: "az", autoLock: 15, matchSite: true, hideOnOpen: false, showNext: false, submit: true };
+const DEFAULT_PREFS = { sort: "az", autoLock: 15, matchSite: true, hideOnOpen: false, showNext: false, submit: true, clickFill: false };
 const LEGACY_SORT = { "issuer-asc": "az", "issuer-desc": "za", "added-desc": "new", "added-asc": "old" };
 let prefs = Object.assign({}, DEFAULT_PREFS);
 
@@ -47,7 +47,7 @@ const els = {
   // Settings
   settingsBack: $("settings-back"), lockOpts: $("lock-opts"), openChangePw: $("open-change-pw"),
   toggleMatch: $("toggle-match"), toggleHide: $("toggle-hide"), toggleNext: $("toggle-next"),
-  toggleSubmit: $("toggle-submit"), openBackup: $("open-backup"),
+  toggleSubmit: $("toggle-submit"), toggleClickFill: $("toggle-click-fill"), openBackup: $("open-backup"),
   shortcutKeys: $("shortcut-keys"), shortcutChange: $("shortcut-change"),
   aboutVersion: $("about-version"), aboutGithub: $("about-github"), aboutAuthor: $("about-author"), aboutLicense: $("about-license"),
   // Export and import
@@ -97,6 +97,7 @@ let tickHandle = null;
 let pendingFill = null;     // set when the shortcut opened the popup
 let fillMode = false;       // every row offers Fill (shortcut found no single match)
 let ticking = false;
+let filling = false;        // a fill is under way: ignore further clicks
 const rows = new Map();     // account id -> row elements
 const codes = new Map();    // account id -> { counter, code, error }
 const nextCodes = new Map(); // account id -> the code after the current one
@@ -416,15 +417,27 @@ function buildRow(acc, isMatch, draggable) {
   node.querySelector(".issuer").textContent = displayTitle(acc);
   node.querySelector(".label-line").textContent = acc.issuer ? acc.label : "";
   const main = node.querySelector(".acct-main");
-  main.setAttribute("aria-label", "Open " + displayTitle(acc) + (acc.label && acc.issuer ? ", " + acc.label : ""));
-  main.addEventListener("click", () => openDetail(acc.id));
+  const spokenName = displayTitle(acc) + (acc.label && acc.issuer ? ", " + acc.label : "");
+  // With "Fill when I click an account" on, the row itself fills the code and
+  // a separate button opens the details. In a tab there is no page to fill.
+  const clickFills = prefs.clickFill && !IS_TAB;
+  main.setAttribute("aria-label", (clickFills ? "Fill code for " : "Open ") + spokenName);
+  main.addEventListener("click", () => { if (clickFills) fillCode(acc.id); else openDetail(acc.id); });
+  if (clickFills) {
+    node.classList.add("click-fill");
+    main.title = "Fill on page";
+    const moreBtn = node.querySelector(".act-more");
+    moreBtn.classList.remove("hidden");
+    moreBtn.setAttribute("aria-label", "Details for " + spokenName);
+    moreBtn.addEventListener("click", () => openDetail(acc.id));
+  }
 
   const copyBtn = node.querySelector(".act-copy");
   const fillBtn = node.querySelector(".act-fill");
   copyBtn.setAttribute("aria-label", "Copy " + displayTitle(acc) + " code");
   copyBtn.addEventListener("click", () => copyCode(acc.id));
   fillBtn.addEventListener("click", () => fillCode(acc.id));
-  if (isMatch || fillMode) {
+  if ((isMatch || fillMode) && !clickFills) {
     copyBtn.classList.add("hidden");
     fillBtn.classList.remove("hidden");
     fillBtn.setAttribute("aria-label", "Fill " + displayTitle(acc) + " code on this page");
@@ -587,6 +600,12 @@ async function copyCode(id) {
   }
 }
 async function fillCode(id) {
+  // A double click must not type and submit the code twice.
+  if (filling) return;
+  filling = true;
+  try { await fillCodeOnce(id); } finally { filling = false; }
+}
+async function fillCodeOnce(id) {
   const { acc, code } = await currentCode(id);
   if (!code) { showToast("There is no valid code to fill.", true); return; }
   try {
@@ -824,6 +843,7 @@ function paintSettings() {
   els.toggleHide.setAttribute("aria-pressed", prefs.hideOnOpen ? "true" : "false");
   els.toggleNext.setAttribute("aria-pressed", prefs.showNext ? "true" : "false");
   els.toggleSubmit.setAttribute("aria-pressed", prefs.submit ? "true" : "false");
+  els.toggleClickFill.setAttribute("aria-pressed", prefs.clickFill ? "true" : "false");
 }
 async function togglePref(name) {
   prefs[name] = !prefs[name];
@@ -1344,6 +1364,7 @@ function bindEvents() {
   els.toggleHide.addEventListener("click", toggleHideOnOpen);
   els.toggleNext.addEventListener("click", () => togglePref("showNext"));
   els.toggleSubmit.addEventListener("click", () => togglePref("submit"));
+  els.toggleClickFill.addEventListener("click", () => togglePref("clickFill"));
   els.shortcutChange.addEventListener("click", changeShortcut);
   els.openChangePw.addEventListener("click", openChangePassword);
   els.openBackup.addEventListener("click", openBackup);
